@@ -38,17 +38,46 @@
           <p>Masuk sesuai akun petugas atau tim rekap Anda</p>
         </div>
 
-        <form id="loginForm" class="login-form" autocomplete="off">
+<form id="loginForm" class="login-form" autocomplete="off">
           <div class="input-group">
-            <label for="usernameInput">Username / Role</label>
-            <input
-              type="text"
-              id="usernameInput"
-              class="pill-input"
-              placeholder="Contoh: Rekap Ganjil / Timer PBB"
-              required
-            />
+            <div class="label-row-flex">
+              <label for="usernameSelect">Pilih Akun / Role Petugas</label>
+              <button type="button" id="refreshUsersBtn" class="refresh-users-btn" title="Muat ulang daftar akun dari Spreadsheet">
+                ↻ Muat Ulang
+              </button>
+            </div>
+            <div class="select-pill-wrapper">
+              <select id="usernameSelect" class="pill-input select-pill" required disabled>
+                <option value="">Memuat daftar akun dari Spreadsheet...</option>
+              </select>
+            </div>
           </div>
+
+          <div class="input-group">
+            <label for="passwordInput">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="passwordInput"
+                class="pill-input"
+                placeholder="Masukkan password"
+                required
+              />
+              <button type="button" id="togglePasswordBtn" class="eye-btn" aria-label="Tampilkan password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="loginError" class="login-error hidden"></div>
+
+          <button type="submit" id="loginSubmitBtn" class="pill-submit-btn">
+            Log in
+          </button>
+        </form>          </div>
 
           <div class="input-group">
             <label for="passwordInput">Password</label>
