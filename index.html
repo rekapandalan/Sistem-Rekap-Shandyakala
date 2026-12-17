@@ -2,516 +2,73 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LPBB SANDHYAKALA 2026 — Rekap Andalan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Operator — LPBB Sandhyakala 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .pass-wrap { position: relative; display: flex; }
+    .pass-wrap .field-input { padding-right: 68px; }
+    .btn-eye {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      border: 1px solid var(--border-strong); background: var(--subtle);
+      color: var(--muted); border-radius: 7px; padding: 4px 9px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .btn-eye:hover { color: var(--text); background: #e2e8f0; }
+    .login-foot {
+      margin-top: 16px; text-align: center; font-size: 11.5px; color: var(--muted);
+    }
+  </style>
 </head>
-<body>
-
-  <!-- ==================== 1. HALAMAN LOGIN (PAPERCUT WAVE + NAVY-TEAL-ICE PALETTE) ==================== -->
-  <section id="loginView" class="login-screen">
-    <div class="login-card">
-      <!-- Sisi Kiri: Form Login Bersih -->
-      <div class="login-form-side">
-        <div class="login-logos">
-          <img
-            src="https://drive.google.com/thumbnail?id=1GumvGrbQSMyUSrBKOHP0RN8QSg4bDMX-&sz=w300"
-            onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/1GumvGrbQSMyUSrBKOHP0RN8QSg4bDMX-';"
-            alt="Logo LPBB Sandhyakala 2026"
-            class="brand-logo-event"
-          />
-          <div class="logo-divider"></div>
-          <img
-            src="https://drive.google.com/thumbnail?id=1UHSI3CLB0YCZ7uQ3O0sVIGMrVeK7qrK0&sz=w300"
-            onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/1UHSI3CLB0YCZ7uQ3O0sVIGMrVeK7qrK0';"
-            alt="Logo Rekap Andalan"
-            class="brand-logo-ra"
-          />
-        </div>
-
-        <div class="login-heading">
-          <span class="event-pill">LPBB SANDHYAKALA 2026</span>
-          <h1>Log in</h1>
-          <p>Masuk sesuai akun petugas atau tim rekap Anda</p>
-        </div>
-
-<form id="loginForm" class="login-form" autocomplete="off">
-          <div class="input-group">
-            <div class="label-row-flex">
-              <label for="usernameSelect">Pilih Akun / Role Petugas</label>
-              <button type="button" id="refreshUsersBtn" class="refresh-users-btn" title="Muat ulang daftar akun dari Spreadsheet">
-                ↻ Muat Ulang
-              </button>
-            </div>
-            <div class="select-pill-wrapper">
-              <select id="usernameSelect" class="pill-input select-pill" required disabled>
-                <option value="">Memuat daftar akun dari Spreadsheet...</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <label for="passwordInput">Password</label>
-            <div class="password-wrapper">
-              <input
-                type="password"
-                id="passwordInput"
-                class="pill-input"
-                placeholder="Masukkan password"
-                required
-              />
-              <button type="button" id="togglePasswordBtn" class="eye-btn" aria-label="Tampilkan password">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="loginError" class="login-error hidden"></div>
-
-          <button type="submit" id="loginSubmitBtn" class="pill-submit-btn">
-            Log in
-          </button>
-        </form>          </div>
-
-          <div class="input-group">
-            <label for="passwordInput">Password</label>
-            <div class="password-wrapper">
-              <input
-                type="password"
-                id="passwordInput"
-                class="pill-input"
-                placeholder="Masukkan password"
-                required
-              />
-              <button type="button" id="togglePasswordBtn" class="eye-btn" aria-label="Tampilkan password">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="loginError" class="login-error hidden"></div>
-
-          <button type="submit" id="loginSubmitBtn" class="pill-submit-btn">
-            Log in
-          </button>
-        </form>
-
-        <div class="login-footer-note">
-          Powered by <strong>REKAP ANDALAN</strong>
-        </div>
-      </div>
-
-      <!-- Sisi Kanan / Latar: Layered Papercut Waves (Palet Gambar 3 & 4) -->
-      <div class="login-wave-side" aria-hidden="true">
-        <svg class="papercut-svg" viewBox="0 0 500 700" preserveAspectRatio="none">
-          <defs>
-            <filter id="waveShadow" x="-25%" y="-10%" width="150%" height="120%">
-              <feDropShadow dx="-8" dy="4" stdDeviation="10" flood-color="#0D1B2A" flood-opacity="0.28" />
-            </filter>
-          </defs>
-          <!-- Layer Dasar: Deep Navy -->
-          <rect x="0" y="0" width="500" height="700" fill="#0D1B2A" />
-          <!-- Gelombang 1: Steel Navy -->
-          <path d="M135,0 C195,110 65,205 140,335 C215,465 75,575 155,700 L500,700 L500,0 Z" fill="#1B263B" filter="url(#waveShadow)" />
-          <!-- Gelombang 2: Steel Blue -->
-          <path d="M195,0 C255,125 125,220 205,355 C285,490 140,590 215,700 L500,700 L500,0 Z" fill="#3D5A80" filter="url(#waveShadow)" />
-          <!-- Gelombang 3: Teal Slate -->
-          <path d="M260,0 C315,135 190,235 270,370 C350,505 215,600 285,700 L500,700 L500,0 Z" fill="#4B6B7C" filter="url(#waveShadow)" />
-          <!-- Gelombang 4: Airy Blue -->
-          <path d="M330,0 C385,145 265,250 345,385 C425,520 295,610 365,700 L500,700 L500,0 Z" fill="#98B4C7" filter="url(#waveShadow)" />
-          <!-- Gelombang 5: Sky / Pale Blue Highlight -->
-          <path d="M405,0 C450,155 345,260 420,395 C485,515 375,615 435,700 L500,700 L500,0 Z" fill="#C8D9E6" filter="url(#waveShadow)" />
-        </svg>
-
-        <div class="wave-overlay-branding">
-          <img
-            src="https://drive.google.com/thumbnail?id=1GumvGrbQSMyUSrBKOHP0RN8QSg4bDMX-&sz=w400"
-            onerror="this.style.display='none'"
-            alt="Emblem LPBB Sandhyakala"
-            class="wave-emblem"
-          />
-          <h2>LPBB SANDHYAKALA 2026</h2>
-          <p>Sistem Rekapitulasi, Timer &amp; Checker Terintegrasi</p>
-        </div>
+<body class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">RA</div>
+      <div>
+        <h1>REKAP ANDALAN</h1>
+        <p>LPBB SANDHYAKALA 2026</p>
       </div>
     </div>
-  </section>
 
-  <!-- ==================== 2. WORKSPACE UTAMA (TOP BAR TANPA SIDEBAR) ==================== -->
-  <div id="appShell" class="app-shell hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <img
-          src="https://drive.google.com/thumbnail?id=1GumvGrbQSMyUSrBKOHP0RN8QSg4bDMX-&sz=w200"
-          onerror="this.style.display='none'"
-          alt="Logo Lomba"
-          class="topbar-logo"
-        />
-        <div>
-          <div class="topbar-title">LPBB SANDHYAKALA 2026</div>
-          <div class="topbar-sub">
-            <span id="activeRoleBadge" class="role-badge">ROLE</span>
-            <span id="syncStatusText" class="sync-badge">Terhubung</span>
-          </div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="selectUser">Akun Operator (Otomatis dari Sheet SISTEM)</label>
+        <div class="input-row">
+          <select id="selectUser" class="field-select" required>
+            <option value="">Memuat daftar akun...</option>
+          </select>
+          <button type="button" id="btnRefreshUsers" class="btn btn-outline btn-icon" title="Muat ulang daftar akun">&#8635;</button>
         </div>
       </div>
 
-      <div class="topbar-right">
-        <img
-          src="https://drive.google.com/thumbnail?id=1UHSI3CLB0YCZ7uQ3O0sVIGMrVeK7qrK0&sz=w200"
-          onerror="this.style.display='none'"
-          alt="Rekap Andalan"
-          class="topbar-ra-logo"
-        />
-        <button id="logoutBtn" class="btn-outline-light">Keluar</button>
-      </div>
-    </header>
-
-    <!-- ==================== MODUL A: REKAP GANJIL / REKAP GENAP ==================== -->
-    <main id="rekapModule" class="workspace-container hidden">
-      <!-- Bar Kontrol: Hanya Switcher SMP / SMA (Tanpa Switcher Ganjil/Genap) -->
-      <div class="control-strip">
-        <div class="segmented-control" id="rekapLevelSwitcher">
-          <button type="button" class="seg-btn active" data-level="SMP">SMP / MTs</button>
-          <button type="button" class="seg-btn" data-level="SMA">SMA / SMK / MA</button>
-        </div>
-
-        <div class="participant-selector-box">
-          <label for="rekapParticipantSelect">Peserta (<span id="parityLabelText">GANJIL</span>):</label>
-          <select id="rekapParticipantSelect" class="select-input"></select>
-        </div>
-
-        <div class="score-summary-pills">
-          <div class="stat-chip">
-            <span>Waktu Tampil</span>
-            <strong id="displayWaktuTotal">0:00</strong>
-          </div>
-          <div class="stat-chip">
-            <span>Total Kejuaraan</span>
-            <strong id="displayTotalKejuaraan">0</strong>
-          </div>
-          <div class="stat-chip accent">
-            <span>Total Juara Umum*</span>
-            <strong id="displayTotalUmum">0</strong>
-          </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPassword" class="field-input" placeholder="Masukkan password..." autocomplete="current-password" required />
+          <button type="button" id="btnTogglePass" class="btn-eye">Lihat</button>
         </div>
       </div>
 
-      <!-- Tab Kategori Penilaian -->
-      <div class="category-tabs">
-        <button type="button" class="cat-tab active" data-tab="tabPbb">A &amp; B. PBB &amp; Danpas</button>
-        <button type="button" class="cat-tab" data-tab="tabVafor">C, D &amp; E. Variasi, Formasi &amp; Danpas</button>
-        <button type="button" class="cat-tab" data-tab="tabKostum">F &amp; G. Kostum &amp; Make Up</button>
-        <button type="button" class="cat-tab" data-tab="tabPengurangan">G &amp; H. Pengurangan Poin</button>
-      </div>
+      <div id="loginError" class="error-box hidden"></div>
 
-      <!-- Tab 1: PBB & Danpas PBB -->
-      <div id="tabPbb" class="tab-panel active">
-        <div class="card-box">
-          <div class="card-header-flex">
-            <h3>A. PENILAIAN PBB (21 Aba-Aba — Juri 1 &amp; Juri 2)</h3>
-            <span class="subtotal-badge">Subtotal PBB: <strong id="subPbb">0</strong> / 1710</span>
-          </div>
-          <div id="pbbRubricList" class="rubric-list"></div>
-        </div>
+      <button type="submit" id="btnLogin" class="btn btn-primary btn-block" style="background:#0f172a">
+        Masuk ke Sistem
+      </button>
+    </form>
 
-        <div class="card-box">
-          <div class="card-header-flex">
-            <h3>B. DANPAS PBB (6 Kriteria — Juri 1 &amp; Juri 2)</h3>
-            <span class="subtotal-badge">Subtotal Danpas: <strong id="subDanpasPbb">0</strong> / 190</span>
-          </div>
-          <div id="danpasPbbRubricList" class="rubric-list"></div>
-        </div>
-      </div>
-
-      <!-- Tab 2: Variasi, Formasi, Danpas Vafor -->
-      <div id="tabVafor" class="tab-panel">
-        <div class="card-box">
-          <div class="card-header-flex">
-            <h3>C. VARIASI (10 Kriteria — Juri 3 &amp; Juri 4)</h3>
-            <span class="subtotal-badge">Subtotal Variasi: <strong id="subVariasi">0</strong> / 400</span>
-          </div>
-          <div id="variasiRubricList" class="rubric-list"></div>
-        </div>
-
-        <div class="card-box">
-          <div class="card-header-flex">
-            <h3>D. FORMASI (13 Kriteria — Juri 3 &amp; Juri 4)</h3>
-            <span class="subtotal-badge">Subtotal Formasi: <strong id="subFormasi">0</strong> / 500</span>
-          </div>
-          <div id="formasiRubricList" class="rubric-list"></div>
-        </div>
-
-        <div class="card-box">
-          <div class="card-header-flex">
-            <h3>E. DANPAS VAFOR (5 Kriteria — Juri 3 &amp; Juri 4)</h3>
-            <span class="subtotal-badge">Subtotal Danpas VaFor: <strong id="subDanpasVafor">0</strong> / 100</span>
-          </div>
-          <div id="danpasVaforRubricList" class="rubric-list"></div>
-        </div>
-      </div>
-
-      <!-- Tab 3: Kostum & Make Up -->
-      <div id="tabKostum" class="tab-panel">
-        <div class="card-box">
-          <div class="card-header-flex">
-            <h3>F. KOSTUM (5 Kriteria — Juri Kostum)</h3>
-            <span class="subtotal-badge">Subtotal Kostum: <strong id="subKostum">0</strong> / 50</span>
-          </div>
-          <div id="kostumRubricList" class="rubric-list"></div>
-        </div>
-
-        <div class="card-box">
-          <div class="card-header-flex">
-            <h3>G. MAKE UP (5 Kriteria — Juri Make Up)</h3>
-            <span class="subtotal-badge">Subtotal Make Up: <strong id="subMakeup">0</strong> / 50</span>
-          </div>
-          <div id="makeupRubricList" class="rubric-list"></div>
-        </div>
-      </div>
-
-      <!-- Tab 4: Pengurangan Peringkat & Umum -->
-      <div id="tabPengurangan" class="tab-panel">
-        <div class="grid-two-col">
-          <div class="card-box">
-            <div class="card-header-flex">
-              <h3>G. PENGURANGAN PERINGKAT</h3>
-              <span class="subtotal-badge danger">Total: <strong id="subMinPeringkat">0</strong></span>
-            </div>
-            <div id="minPeringkatList" class="penalty-list"></div>
-          </div>
-
-          <div class="card-box">
-            <div class="card-header-flex">
-              <h3>H. PENGURANGAN UMUM</h3>
-              <span class="subtotal-badge danger">Total: <strong id="subMinUmum">0</strong></span>
-            </div>
-            <div id="minUmumList" class="penalty-list"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sticky Bottom Action Bar -->
-      <div class="sticky-save-bar">
-        <div class="save-info">
-          Aktif: <strong id="stickyParticipantName">-</strong>
-        </div>
-        <div class="save-actions">
-          <button type="button" id="reloadParticipantBtn" class="btn-secondary">Muat Ulang Data</button>
-          <button type="button" id="saveScoresBtn" class="btn-primary">Simpan Nilai ke Spreadsheet</button>
-        </div>
-      </div>
-    </main>
-
-    <!-- ==================== MODUL B: TIMER PBB & TIMER VAFOR ==================== -->
-    <main id="timerModule" class="workspace-container hidden">
-      <!-- Layar 1: Daftar Peserta Terlebih Dahulu -->
-      <div id="timerListScreen">
-        <div class="control-strip">
-          <div class="segmented-control" id="timerLevelSwitcher">
-            <button type="button" class="seg-btn active" data-level="SMP">SMP / MTs</button>
-            <button type="button" class="seg-btn" data-level="SMA">SMA / SMK / MA</button>
-          </div>
-
-          <div class="search-box">
-            <input type="text" id="timerSearchInput" class="select-input" placeholder="Cari nomor urut atau nama sekolah..." />
-          </div>
-
-          <div class="timer-limit-setting">
-            <label for="timerLimitMinutes">Batas Waktu (Menit):</label>
-            <input type="number" id="timerLimitMinutes" class="num-mini-input" value="9" min="1" max="30" />
-          </div>
-        </div>
-
-        <div id="timerParticipantGrid" class="participant-cards-grid"></div>
-      </div>
-
-      <!-- Layar 2: Tampilan Timer Melingkar (Sesuai Referensi Gambar 1) -->
-      <div id="timerActiveScreen" class="timer-stage hidden">
-        <div class="timer-stage-card" id="timerStageCard">
-          <div class="timer-stage-top">
-            <button type="button" id="backToTimerListBtn" class="timer-back-btn">
-              ← Daftar Peserta
-            </button>
-            <span id="timerLevelPill" class="timer-level-tag">SMP / MTs</span>
-          </div>
-
-          <div class="timer-participant-header">
-            <div id="timerModeTitle" class="timer-mode-label">TIMER PBB</div>
-            <h2 id="timerParticipantName">1. SMPN 1 TRENGGALEK</h2>
-          </div>
-
-          <div id="timerStatusCallout" class="timer-callout">
-            Siap memulai perhitungan waktu
-          </div>
-
-          <!-- Circular Progress Ring + Thumb Indicator -->
-          <div class="circular-timer-wrap">
-            <svg class="circular-timer-svg" viewBox="0 0 260 260">
-              <circle class="ring-bg" cx="130" cy="130" r="108" />
-              <circle id="timerProgressArc" class="ring-progress" cx="130" cy="130" r="108" />
-              <g id="timerThumbGroup" transform="translate(130, 22)">
-                <circle class="ring-thumb-outer" cx="0" cy="0" r="10" />
-                <circle id="timerThumbInner" class="ring-thumb-inner" cx="0" cy="0" r="6" />
-              </g>
-            </svg>
-            <div class="circular-timer-center">
-              <div id="timerDigitalDisplay" class="timer-digits">00:00</div>
-              <div id="timerOvertimeBadge" class="overtime-badge hidden">OVERTIME +00:00</div>
-            </div>
-          </div>
-
-          <!-- Step Dots Indicator (Seperti Referensi Gambar 1) -->
-          <div class="timer-step-dots" id="timerStepDots">
-            <span class="step-bar active"></span>
-            <span class="step-dot active"></span>
-            <span class="step-mini"></span>
-            <span class="step-dot ring"></span>
-            <span class="step-mini"></span>
-            <span class="step-dot"></span>
-            <span class="step-dot"></span>
-            <span class="step-bar"></span>
-          </div>
-
-          <!-- Tombol Bulat Reset (Kiri) & Play/Pause (Kanan) -->
-          <div class="timer-round-controls">
-            <button type="button" id="timerResetBtn" class="round-ctrl-btn reset" title="Reset Waktu">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                <circle cx="12" cy="12" r="9"></circle>
-                <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line>
-              </svg>
-              <span>Reset</span>
-            </button>
-
-            <button type="button" id="timerToggleBtn" class="round-ctrl-btn play" title="Mulai / Jeda">
-              <svg id="timerPlayIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="6 4 20 12 6 20 6 4"></polygon>
-              </svg>
-              <svg id="timerPauseIcon" class="hidden" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-              </svg>
-              <span id="timerToggleLabel">Mulai</span>
-            </button>
-          </div>
-
-          <button type="button" id="saveTimerBtn" class="timer-save-action">
-            Simpan Waktu ke Input Nilai
-          </button>
-        </div>
-      </div>
-    </main>
-
-    <!-- ==================== MODUL C: CHECKER PBB & PELANGGARAN ==================== -->
-    <main id="checkerModule" class="workspace-container hidden">
-      <div class="control-strip">
-        <div class="segmented-control" id="checkerLevelSwitcher">
-          <button type="button" class="seg-btn active" data-level="SMP">SMP / MTs</button>
-          <button type="button" class="seg-btn" data-level="SMA">SMA / SMK / MA</button>
-        </div>
-
-        <div class="participant-selector-box">
-          <label for="checkerParticipantSelect">Peserta Tampil:</label>
-          <select id="checkerParticipantSelect" class="select-input"></select>
-        </div>
-
-        <div class="stat-chip">
-          <span>Aba-Aba Terlaksana</span>
-          <strong id="checkerProgressCount">0 / 21</strong>
-        </div>
-      </div>
-
-      <div class="grid-checker-layout">
-        <!-- Kolom Kiri: Checklist Semua Aba-Aba PBB -->
-        <div class="card-box">
-          <div class="card-header-flex">
-            <h3>CHECKLIST ABA-ABA PBB (21 GERAKAN)</h3>
-            <div class="mini-btn-group">
-              <button type="button" id="checkAllAbaBtn" class="btn-secondary small">Centang Semua</button>
-              <button type="button" id="uncheckAllAbaBtn" class="btn-outline-dark small">Reset</button>
-            </div>
-          </div>
-          <div id="checkerAbaList" class="checker-grid"></div>
-        </div>
-
-        <!-- Kolom Kanan: Pelanggaran Keluar Garis & Catatan Pelanggaran -->
-        <div class="checker-right-col">
-          <!-- Form Khusus Pelanggaran Keluar / Menginjak Garis -->
-          <div class="card-box highlight-border-card">
-            <h3>PELANGGARAN KELUAR / MENGINJAK GARIS</h3>
-            <p class="helper-text">Pengurangan otomatis <strong>-10 poin</strong> per anggota yang menginjak/keluar garis batas arena.</p>
-
-            <div class="garis-stepper-box">
-              <button type="button" id="garisMinusBtn" class="stepper-btn">−</button>
-              <div class="garis-count-display">
-                <span id="garisCountVal">0</span>
-                <small>Orang / Kali</small>
-              </div>
-              <button type="button" id="garisPlusBtn" class="stepper-btn">+</button>
-            </div>
-
-            <div class="garis-penalty-summary">
-              Total Pengurangan Garis: <strong id="garisPenaltyVal">0 poin</strong>
-            </div>
-          </div>
-
-          <!-- Form Isian Catatan & Pelanggaran Lapangan Lainnya -->
-          <div class="card-box">
-            <h3>CATATAN PELANGGARAN LAPANGAN</h3>
-            <div class="violation-inputs">
-              <div class="v-row">
-                <label>Pasukan tidak lengkap (-100/org)</label>
-                <input type="number" id="vTidakLengkap" class="num-input" placeholder="0" min="0" />
-              </div>
-              <div class="v-row">
-                <label>Terlambat masuk DP (-15/mnt)</label>
-                <input type="number" id="vTerlambatDp" class="num-input" placeholder="0" min="0" />
-              </div>
-              <div class="v-row">
-                <label>Pingsan saat penampilan (-100/org)</label>
-                <input type="number" id="vPingsan" class="num-input" placeholder="0" min="0" />
-              </div>
-              <div class="v-row">
-                <label>Flare / properti mistis (-150/item)</label>
-                <input type="number" id="vFlare" class="num-input" placeholder="0" min="0" />
-              </div>
-              <div class="v-row">
-                <label>Mengotori lapangan (-5/item)</label>
-                <input type="number" id="vKotor" class="num-input" placeholder="0" min="0" />
-              </div>
-            </div>
-
-            <div class="input-group mt-12">
-              <label for="catatanPelanggaranText">Catatan Kronologi / Keterangan Pelanggaran</label>
-              <textarea
-                id="catatanPelanggaranText"
-                rows="4"
-                class="textarea-input"
-                placeholder="Tuliskan detail aba-aba terlewat, posisi anggota keluar garis, atau catatan lapangan lainnya..."
-              ></textarea>
-            </div>
-
-            <button type="button" id="saveCheckerBtn" class="btn-primary full-width mt-12">
-              Simpan Laporan Checker PBB
-            </button>
-          </div>
-        </div>
-      </div>
-    </main>
+    <div class="login-foot">Sistem Internal Operator • Rekap, Timer &amp; Checker</div>
   </div>
 
-  <!-- Toast Notifikasi -->
-  <div id="toast" class="toast hidden"></div>
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loadingText">Memuat...</div>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
 
-  <script src="app.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/login.js"></script>
 </body>
 </html>
