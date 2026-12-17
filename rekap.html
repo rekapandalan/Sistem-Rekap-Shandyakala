@@ -11,9 +11,7 @@
     :root {
       --bg: #dde3ea;
       --surface: #ffffff;
-      --subtle: #f8fafc;
-      --border: #d5dce4;
-      --border-strong: #b8c2ce;
+      --border: #cbd5e1;
       --text: #0f172a;
       --muted: #64748b;
 
@@ -27,14 +25,14 @@
       --accent-dark: #881313;
       --accent-soft: #fef2f2;
       --accent-border: #fecaca;
+      --accent-ring: rgba(185, 28, 28, 0.34);
 
       --green: #059669;
       --green-dark: #047857;
       --green-soft: #ecfdf5;
       --green-border: #86efac;
 
-      --amber: #f59e0b;
-      --amber-dark: #d97706;
+      --amber: #d97706;
       --amber-soft: #fffbeb;
       --amber-border: #fcd34d;
 
@@ -50,6 +48,7 @@
       --accent-dark: #172e78;
       --accent-soft: #eff6ff;
       --accent-border: #bfdbfe;
+      --accent-ring: rgba(29, 78, 216, 0.34);
     }
 
     *, *::before, *::after {
@@ -58,9 +57,7 @@
       padding: 0;
     }
 
-    html, body {
-      min-height: 100%;
-    }
+    html, body { min-height: 100%; }
 
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -90,7 +87,6 @@
       padding: 10px 14px 0;
     }
 
-    /* Baris 1: Judul ramping + toggle tingkat + cetak PDF + keluar */
     .rk-top-row {
       display: flex;
       align-items: center;
@@ -125,7 +121,7 @@
       box-shadow: 0 0 8px rgba(59, 130, 246, 0.7);
     }
 
-    .rk-brand span.rk-sub-brand {
+    .rk-sub-brand {
       font-weight: 600;
       color: rgba(255, 255, 255, 0.55);
       letter-spacing: 0;
@@ -160,11 +156,7 @@
     }
 
     .rk-seg-btn:hover { color: #ffffff; }
-
-    .rk-seg-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-    }
+    .rk-seg-btn.active { background: var(--accent); color: #ffffff; }
 
     .rk-parity-badge {
       display: inline-flex;
@@ -193,11 +185,8 @@
       white-space: nowrap;
     }
 
-    .rk-top-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
+    .rk-top-btn:hover { background: rgba(255, 255, 255, 0.2); }
 
-    /* Baris 2: Urut + Nama Sekolah + Timer PBB/Vafor + Dropdown/Back/Next */
     .rk-main-row {
       display: flex;
       align-items: center;
@@ -306,15 +295,8 @@
       color: rgba(255, 255, 255, 0.8);
     }
 
-    .rk-timer-status {
-      color: #6ee7b7;
-      font-weight: 700;
-      letter-spacing: 0;
-    }
-
-    .rk-timer-status.over {
-      color: #fda4af;
-    }
+    .rk-timer-status { color: #6ee7b7; font-weight: 700; letter-spacing: 0; }
+    .rk-timer-status.over { color: #fda4af; }
 
     .rk-timer-row {
       display: flex;
@@ -359,25 +341,19 @@
       text-align: center;
     }
 
-    .rk-tfield.total span { color: var(--accent); }
+    .rk-tfield.total span,
+    .rk-tfield.total strong { color: var(--accent); }
 
     .rk-tfield.total strong {
       font-family: 'JetBrains Mono', monospace;
       font-size: 15px;
       font-weight: 800;
-      color: var(--accent);
       line-height: 1.25;
     }
 
-    .rk-tfield.total.over {
-      background: #ffe4e6;
-      border-color: #fda4af;
-    }
-
+    .rk-tfield.total.over { background: #ffe4e6; border-color: #fda4af; }
     .rk-tfield.total.over span,
-    .rk-tfield.total.over strong {
-      color: #be123c;
-    }
+    .rk-tfield.total.over strong { color: #be123c; }
 
     .rk-timer-save {
       height: 36px;
@@ -439,22 +415,12 @@
     }
 
     .rk-nav-btn.icon:hover { background: rgba(255, 255, 255, 0.24); }
-
-    .rk-nav-btn.back {
-      background: rgba(255, 255, 255, 0.5);
-      color: #1e293b;
-    }
-
-    .rk-nav-btn.back:hover { background: rgba(255, 255, 255, 0.72); }
-
-    .rk-nav-btn.next {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
+    .rk-nav-btn.back { background: rgba(255, 255, 255, 0.52); color: #1e293b; }
+    .rk-nav-btn.back:hover { background: rgba(255, 255, 255, 0.75); }
+    .rk-nav-btn.next { background: var(--accent); color: #ffffff; }
     .rk-nav-btn.next:hover { background: var(--accent-hover); }
 
-    /* Baris 3: TabStrip flush ke konten */
+    /* Baris 3: TabStrip flush ke tabel */
     .rk-tabs {
       display: flex;
       align-items: stretch;
@@ -481,7 +447,6 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.14s ease, color 0.14s ease;
     }
 
     .rk-tab-btn:hover:not(.active) {
@@ -498,7 +463,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 20px;
+      min-width: 22px;
       height: 19px;
       padding: 0 6px;
       border-radius: 999px;
@@ -509,17 +474,10 @@
       color: #ffffff;
     }
 
-    .rk-tab-btn.active .rk-tab-badge {
-      background: #e2e8f0;
-      color: #0f172a;
-    }
+    .rk-tab-btn.active .rk-tab-badge { background: #e2e8f0; color: #0f172a; }
+    .rk-tab-badge.saved { background: #86efac !important; color: #065f46 !important; }
 
-    .rk-tab-badge.saved {
-      background: #86efac !important;
-      color: #065f46 !important;
-    }
-
-    /* ==================== WORKSPACE ==================== */
+    /* ==================== WORKSPACE & SUBBAR ==================== */
     .rk-workspace {
       max-width: 1440px;
       margin: 0 auto;
@@ -531,7 +489,6 @@
     .rk-panel { display: none; }
     .rk-panel.active { display: block; }
 
-    /* Subbar aksi di atas tabel */
     .rk-subbar {
       display: flex;
       align-items: center;
@@ -543,10 +500,11 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .rk-subbar-left {
+    .rk-subbar-left,
+    .rk-subbar-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -554,7 +512,7 @@
       font-size: 13.5px;
       font-weight: 800;
       color: var(--text);
-      letter-spacing: 0.25px;
+      letter-spacing: 0.2px;
     }
 
     .rk-pill-stat {
@@ -586,13 +544,6 @@
       color: #92400e;
     }
 
-    .rk-subbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
     .rk-btn {
       display: inline-flex;
       align-items: center;
@@ -612,12 +563,17 @@
     .rk-btn:active:not(:disabled) { transform: scale(0.98); }
     .rk-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .rk-btn-save {
-      background: var(--green);
+    .rk-btn-save { background: var(--green); color: #ffffff; }
+    .rk-btn-save:hover:not(:disabled) { background: var(--green-dark); }
+
+    .rk-btn-save.is-incomplete {
+      background: #64748b;
       color: #ffffff;
     }
 
-    .rk-btn-save:hover:not(:disabled) { background: var(--green-dark); }
+    .rk-btn-save.is-incomplete:hover:not(:disabled) {
+      background: #475569;
+    }
 
     .rk-btn-edit {
       background: #fef3c7;
@@ -627,11 +583,7 @@
 
     .rk-btn-edit:hover:not(:disabled) { background: #fde68a; }
 
-    .rk-btn-edit-solid {
-      background: #f59e0b;
-      color: #1e293b;
-    }
-
+    .rk-btn-edit-solid { background: #f59e0b; color: #1e293b; }
     .rk-btn-edit-solid:hover:not(:disabled) { background: #d97706; color: #ffffff; }
 
     .rk-btn-vafor0 {
@@ -642,14 +594,10 @@
 
     .rk-btn-vafor0:hover:not(:disabled) { background: #ffe4e6; }
 
-    .rk-btn-accent {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
+    .rk-btn-accent { background: var(--accent); color: #ffffff; }
     .rk-btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
 
-    /* ==================== COLOR-CODED SCORING TABLE ==================== */
+    /* ==================== FULL-GRID COLOR-CODED SCORING TABLE (UKURAN GAMBAR 3) ==================== */
     .rk-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -657,62 +605,35 @@
 
     .rk-table {
       width: 100%;
-      min-width: 820px;
       border-collapse: collapse;
-      table-layout: auto;
+      table-layout: fixed;
     }
 
+    .rk-table.cols-10 { min-width: 980px; }
+    .rk-table.cols-8  { min-width: 880px; }
+    .rk-table.cols-6  { min-width: 760px; }
+
     .rk-table thead th {
-      padding: 10px 8px;
+      padding: 10px 6px;
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.4px;
       text-transform: uppercase;
       text-align: center;
-      border-bottom: 2px solid #cbd5e1;
-      border-right: 1px solid #d5dce4;
+      border-bottom: 2px solid #94a3b8;
+      border-right: 1px solid #cbd5e1;
       color: #0f172a;
       white-space: nowrap;
     }
 
-    .rk-table thead th.col-no {
-      width: 46px;
-      background: #e8eef4;
-      text-align: center;
-    }
-
-    .rk-table thead th.col-name {
-      text-align: left;
-      padding-left: 14px;
-      background: #e8eef4;
-    }
-
-    .rk-table thead th.col-zero {
-      width: 72px;
-      background: #d8e1ec;
-    }
-
-    .rk-table thead th.col-k {
-      background: #f3b8bf;
-      color: #7f1d1d;
-    }
-
-    .rk-table thead th.col-c {
-      background: #f7db86;
-      color: #78350f;
-    }
-
-    .rk-table thead th.col-b {
-      background: #b5e3be;
-      color: #14532d;
-    }
-
-    .rk-table thead th.col-sb {
-      width: 78px;
-      background: #b2cff6;
-      color: #1e3a8a;
-      border-right: none;
-    }
+    .rk-table thead th:last-child { border-right: none; }
+    .rk-table thead th.col-no   { background: #e8eef4; }
+    .rk-table thead th.col-name { text-align: left; padding-left: 14px; background: #e8eef4; }
+    .rk-table thead th.col-zero { background: #d6e0ec; }
+    .rk-table thead th.col-k    { background: #f3b8bf; color: #7f1d1d; }
+    .rk-table thead th.col-c    { background: #f7db86; color: #78350f; }
+    .rk-table thead th.col-b    { background: #b5e3be; color: #14532d; }
+    .rk-table thead th.col-sb   { background: #b2cff6; color: #1e3a8a; }
 
     .rk-table tr.rk-sec-row td {
       background: var(--sec-bg);
@@ -727,19 +648,16 @@
     }
 
     .rk-table tbody tr.rk-row {
-      border-bottom: 1px solid #dbe2ea;
-      outline: none;
-      transition: background-color 0.1s ease;
-    }
-
-    .rk-table tbody tr.rk-row:focus {
-      box-shadow: inset 3px 0 0 var(--accent);
+      border-bottom: 1px solid #cbd5e1;
+      scroll-margin-top: 18px;
+      scroll-margin-bottom: 84px;
     }
 
     .rk-table tbody td {
       padding: 9px 7px;
-      border-right: 1px solid #e2e8f0;
+      border-right: 1px solid #cbd5e1;
       vertical-align: middle;
+      position: relative;
     }
 
     .rk-table tbody td:last-child { border-right: none; }
@@ -747,76 +665,118 @@
     .rk-table td.cell-no {
       text-align: center;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       color: #047857;
       background: #f8fafc;
     }
 
-    .rk-table tbody tr.rk-row.is-zero td.cell-no {
-      color: #be123c;
-    }
+    .rk-table tbody tr.rk-row.is-zero td.cell-no { color: #be123c; }
 
     .rk-table td.cell-name {
       padding: 10px 14px;
       background: #ffffff;
+      overflow-wrap: break-word;
     }
 
     .rk-move-title {
       font-size: 14.5px;
       font-weight: 800;
       color: #0f172a;
-      line-height: 1.3;
+      line-height: 1.28;
     }
 
-    .rk-move-max {
+    .rk-miss-badge {
       display: inline-block;
-      margin-top: 2px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #64748b;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      vertical-align: middle;
     }
 
-    .rk-table td.cell-zero { background: #f3f6fa; text-align: center; }
-    .rk-table td.cell-k    { background: #fdf1f2; }
-    .rk-table td.cell-c    { background: #fef8e4; }
-    .rk-table td.cell-b    { background: #edf9f0; }
-    .rk-table td.cell-sb   { background: #edf3fc; text-align: center; }
+    /* Warna latar tiap kategori persis gambar 3 */
+    .rk-table td.cell-zero { background: #e8eef5; text-align: center; }
+    .rk-table td.cell-k    { background: #f6dde1; text-align: center; }
+    .rk-table td.cell-c    { background: #f7ecc9; text-align: center; }
+    .rk-table td.cell-b    { background: #def0e2; text-align: center; }
+    .rk-table td.cell-sb   { background: #dbe8f8; text-align: center; }
 
-    .rk-btn-group {
+    /* Baris aktif kursor keyboard */
+    .rk-table tbody tr.rk-row.is-cursor-row td.cell-name {
+      background: var(--accent-soft);
+      box-shadow: inset 4px 0 0 var(--accent);
+    }
+
+    .rk-table tbody tr.rk-row.is-cursor-row td.cell-no {
+      background: var(--accent-soft);
+    }
+
+    /* Sel yang sedang disorot kursor keyboard */
+    .rk-table tbody td.td-cursor {
+      box-shadow: inset 0 0 0 2px var(--accent);
+      filter: brightness(0.95);
+    }
+
+    /* Baris kosong yang gagal disimpan */
+    .rk-table tbody tr.rk-row.is-missing td.cell-name {
+      background: #fff1f2 !important;
+      box-shadow: inset 4px 0 0 #e11d48 !important;
+    }
+
+    .rk-table tbody tr.rk-row.is-missing td.cell-no {
+      background: #ffe4e6 !important;
+      color: #be123c !important;
+    }
+
+    /* Tombol kapsul lebar seukuran gambar 3 */
+    .rk-cap {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      flex-wrap: nowrap;
-    }
-
-    .rk-cap {
-      min-width: 50px;
-      height: 38px;
-      padding: 0 10px;
+      width: 100%;
+      max-width: 78px;
+      height: 44px;
+      margin: 0 auto;
+      padding: 0 6px;
       border-radius: 999px;
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
+      border: 1.5px solid #bfc9d6;
+      background: #f4f7fa;
       color: #0f172a;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 800;
       cursor: pointer;
-      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
     }
 
     .rk-cap:hover:not(:disabled) {
+      background: #ffffff;
       border-color: var(--accent);
-      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px var(--accent-ring), 0 4px 10px rgba(15, 23, 42, 0.16);
       transform: translateY(-1px);
     }
 
+    /* Bayangan & cincin sorotan kursor keyboard */
+    .rk-cap.is-cursor {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring), 0 6px 14px rgba(15, 23, 42, 0.24);
+      transform: scale(1.06);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Nilai yang sudah dipilih/dikunci */
     .rk-cap.active {
       background: var(--accent);
       border-color: var(--accent-dark);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.26);
     }
 
     .rk-cap.zero-btn.active {
@@ -825,19 +785,18 @@
       color: #ffffff;
     }
 
-    .rk-cap:disabled {
-      cursor: default;
+    /* Jika kursor berhenti tepat di atas nilai yang sudah terpilih */
+    .rk-cap.active.is-cursor,
+    .rk-cap.zero-btn.active.is-cursor {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px #facc15, 0 6px 14px rgba(15, 23, 42, 0.34);
     }
 
-    .rk-cap:disabled:not(.active) {
-      opacity: 0.72;
-      color: #475569;
-    }
+    .rk-cap:disabled { cursor: default; }
+    .rk-cap:disabled:not(.active) { opacity: 0.72; color: #334155; }
 
     /* ==================== PENGURANGAN POIN ==================== */
-    .rk-pen-wrap {
-      padding: 16px;
-    }
+    .rk-pen-wrap { padding: 16px; }
 
     .rk-note-banner {
       background: var(--amber-soft);
@@ -888,18 +847,8 @@
     .rk-pen-item:last-child { border-bottom: none; }
     .rk-pen-item.active-pen { background: #fff5f6; }
 
-    .rk-pen-name {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .rk-pen-unit {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--rose);
-      margin-top: 1px;
-    }
+    .rk-pen-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .rk-pen-unit { font-size: 11.5px; font-weight: 700; color: var(--rose); margin-top: 1px; }
 
     .rk-pen-controls {
       display: flex;
@@ -951,7 +900,7 @@
       justify-content: flex-end;
     }
 
-    /* ==================== TAB REKAP NILAI (MATCH REFERENCE) ==================== */
+    /* ==================== TAB REKAP NILAI ==================== */
     .rk-rekap-wrap {
       padding: 20px 18px 28px;
       background: #eef2f6;
@@ -992,22 +941,12 @@
       margin-top: 6px;
     }
 
-    .rk-kpi-card.accent {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .rk-kpi-card.accent-dark {
-      background: var(--accent-dark);
-      border-color: var(--accent-dark);
-    }
-
+    .rk-kpi-card.accent { background: var(--accent); border-color: var(--accent); }
+    .rk-kpi-card.accent-dark { background: var(--accent-dark); border-color: var(--accent-dark); }
     .rk-kpi-card.accent span,
     .rk-kpi-card.accent strong,
     .rk-kpi-card.accent-dark span,
-    .rk-kpi-card.accent-dark strong {
-      color: #ffffff;
-    }
+    .rk-kpi-card.accent-dark strong { color: #ffffff; }
 
     .rk-summary-card {
       background: #ffffff;
@@ -1032,11 +971,7 @@
       letter-spacing: 0.35px;
     }
 
-    .rk-summary-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
+    .rk-summary-table { width: 100%; border-collapse: collapse; }
     .rk-summary-table td {
       padding: 12px 18px;
       border-bottom: 1px solid #e2e8f0;
@@ -1044,16 +979,13 @@
       font-weight: 700;
       color: #1e293b;
     }
-
     .rk-summary-table tr:last-child td { border-bottom: none; }
-
     .rk-summary-table td.code {
       width: 54px;
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
       color: #0f172a;
     }
-
     .rk-summary-table td.max {
       width: 130px;
       color: #64748b;
@@ -1062,7 +994,6 @@
       text-align: right;
       white-space: nowrap;
     }
-
     .rk-summary-table td.score {
       width: 110px;
       text-align: right;
@@ -1071,10 +1002,7 @@
       font-weight: 800;
       color: #0f172a;
     }
-
-    .rk-summary-table td.score.neg {
-      color: #dc2626;
-    }
+    .rk-summary-table td.score.neg { color: #dc2626; }
 
     .rk-form-status-strip {
       display: grid;
@@ -1094,32 +1022,10 @@
     }
 
     .rk-st-tile:hover { border-color: var(--accent); }
-
-    .rk-st-tile.ok {
-      border-color: #86efac;
-      background: #ecfdf5;
-    }
-
-    .rk-st-tile.dirty {
-      border-color: #fcd34d;
-      background: #fffbeb;
-    }
-
-    .rk-st-tile strong {
-      display: block;
-      font-size: 12px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    .rk-st-tile span {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: #64748b;
-      margin-top: 2px;
-    }
-
+    .rk-st-tile.ok { border-color: #86efac; background: #ecfdf5; }
+    .rk-st-tile.dirty { border-color: #fcd34d; background: #fffbeb; }
+    .rk-st-tile strong { display: block; font-size: 12px; font-weight: 800; color: #0f172a; }
+    .rk-st-tile span { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-top: 2px; }
     .rk-st-tile.ok span { color: #047857; }
     .rk-st-tile.dirty span { color: #b45309; }
 
@@ -1153,15 +1059,16 @@
       flex-wrap: wrap;
     }
 
-    .rk-foot-left {
+    .rk-foot-left,
+    .rk-foot-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .rk-prog-track {
-      width: 130px;
+      width: 120px;
       height: 7px;
       border-radius: 999px;
       background: #e2e8f0;
@@ -1179,23 +1086,19 @@
 
     .rk-prog-fill.draft { background: var(--accent); }
 
-    .rk-foot-msg {
-      font-size: 13px;
-      font-weight: 800;
-      color: #0f172a;
-    }
+    .rk-foot-msg { font-size: 13px; font-weight: 800; color: #0f172a; }
+    .rk-foot-tip { font-size: 11.5px; font-weight: 600; color: #64748b; }
 
-    .rk-foot-tip {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #64748b;
-    }
-
-    .rk-foot-right {
-      display: flex;
+    .rk-keybuf-pill {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #facc15;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 800;
     }
 
     /* ==================== LOADING & TOAST ==================== */
@@ -1224,9 +1127,7 @@
       animation: spin 0.75s linear infinite;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .toast-container {
       position: fixed;
@@ -1236,7 +1137,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: min(400px, calc(100vw - 32px));
+      max-width: min(420px, calc(100vw - 32px));
     }
 
     .toast {
@@ -1252,7 +1153,6 @@
 
     .toast.error { border-left-color: #f43f5e; }
 
-    /* ==================== RESPONSIVE ==================== */
     @media (max-width: 1120px) {
       .rk-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .rk-form-status-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1268,7 +1168,6 @@
   </style>
 </head>
 <body>
-  <!-- SATU HEADER GELAP TERPADU (TANPA PANEL MERAH TERPISAH) -->
   <header class="rk-header">
     <div class="rk-header-inner">
       <div class="rk-top-row">
@@ -1353,7 +1252,7 @@
         <div class="rk-subbar-left">
           <span class="rk-form-title">FORM PBB &amp; DANPAS — JURI 1 (Pelda Budi Santoso)</span>
           <span class="rk-pill-stat total" id="sub-j1">Total Juri 1: 0 / 950</span>
-          <span class="rk-pill-stat draft" id="state-j1">Belum disimpan</span>
+          <span class="rk-pill-stat draft" id="state-j1">Belum lengkap</span>
         </div>
         <div class="rk-subbar-right">
           <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j1" data-unlock="j1">Ubah Nilai</button>
@@ -1361,18 +1260,9 @@
         </div>
       </div>
       <div class="rk-table-wrap">
-        <table class="rk-table">
-          <thead>
-            <tr>
-              <th class="col-no">NO</th>
-              <th class="col-name">ABA-ABA / MATERI PENILAIAN</th>
-              <th class="col-zero">0</th>
-              <th class="col-k">K (KURANG)</th>
-              <th class="col-c">C (CUKUP)</th>
-              <th class="col-b">B (BAIK)</th>
-              <th class="col-sb">SB</th>
-            </tr>
-          </thead>
+        <table class="rk-table cols-10" id="table-j1">
+          <colgroup id="col-j1"></colgroup>
+          <thead id="thead-j1"></thead>
           <tbody id="tbody-j1"></tbody>
         </table>
       </div>
@@ -1384,7 +1274,7 @@
         <div class="rk-subbar-left">
           <span class="rk-form-title">FORM PBB &amp; DANPAS — JURI 2 (Sertu Ladi)</span>
           <span class="rk-pill-stat total" id="sub-j2">Total Juri 2: 0 / 950</span>
-          <span class="rk-pill-stat draft" id="state-j2">Belum disimpan</span>
+          <span class="rk-pill-stat draft" id="state-j2">Belum lengkap</span>
         </div>
         <div class="rk-subbar-right">
           <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j2" data-unlock="j2">Ubah Nilai</button>
@@ -1392,18 +1282,9 @@
         </div>
       </div>
       <div class="rk-table-wrap">
-        <table class="rk-table">
-          <thead>
-            <tr>
-              <th class="col-no">NO</th>
-              <th class="col-name">ABA-ABA / MATERI PENILAIAN</th>
-              <th class="col-zero">0</th>
-              <th class="col-k">K (KURANG)</th>
-              <th class="col-c">C (CUKUP)</th>
-              <th class="col-b">B (BAIK)</th>
-              <th class="col-sb">SB</th>
-            </tr>
-          </thead>
+        <table class="rk-table cols-10" id="table-j2">
+          <colgroup id="col-j2"></colgroup>
+          <thead id="thead-j2"></thead>
           <tbody id="tbody-j2"></tbody>
         </table>
       </div>
@@ -1415,7 +1296,7 @@
         <div class="rk-subbar-left">
           <span class="rk-form-title">FORM VAFOR &amp; DANPAS — JURI 3 (Aditya Rendy)</span>
           <span class="rk-pill-stat total" id="sub-j3">Total Juri 3: 0 / 500</span>
-          <span class="rk-pill-stat draft" id="state-j3">Belum disimpan</span>
+          <span class="rk-pill-stat draft" id="state-j3">Belum lengkap</span>
         </div>
         <div class="rk-subbar-right">
           <button type="button" class="rk-btn rk-btn-vafor0" id="btnTanpaVafor-j3">Tanpa Vafor (J3)</button>
@@ -1424,18 +1305,9 @@
         </div>
       </div>
       <div class="rk-table-wrap">
-        <table class="rk-table">
-          <thead>
-            <tr>
-              <th class="col-no">NO</th>
-              <th class="col-name">KRITERIA PENILAIAN</th>
-              <th class="col-zero">0</th>
-              <th class="col-k">K (KURANG)</th>
-              <th class="col-c">C (CUKUP)</th>
-              <th class="col-b">B (BAIK)</th>
-              <th class="col-sb">SB</th>
-            </tr>
-          </thead>
+        <table class="rk-table cols-8" id="table-j3">
+          <colgroup id="col-j3"></colgroup>
+          <thead id="thead-j3"></thead>
           <tbody id="tbody-j3"></tbody>
         </table>
       </div>
@@ -1447,7 +1319,7 @@
         <div class="rk-subbar-left">
           <span class="rk-form-title">FORM VAFOR &amp; DANPAS — JURI 4 (Dimas Pratama M)</span>
           <span class="rk-pill-stat total" id="sub-j4">Total Juri 4: 0 / 500</span>
-          <span class="rk-pill-stat draft" id="state-j4">Belum disimpan</span>
+          <span class="rk-pill-stat draft" id="state-j4">Belum lengkap</span>
         </div>
         <div class="rk-subbar-right">
           <button type="button" class="rk-btn rk-btn-vafor0" id="btnTanpaVafor-j4">Tanpa Vafor (J4)</button>
@@ -1456,18 +1328,9 @@
         </div>
       </div>
       <div class="rk-table-wrap">
-        <table class="rk-table">
-          <thead>
-            <tr>
-              <th class="col-no">NO</th>
-              <th class="col-name">KRITERIA PENILAIAN</th>
-              <th class="col-zero">0</th>
-              <th class="col-k">K (KURANG)</th>
-              <th class="col-c">C (CUKUP)</th>
-              <th class="col-b">B (BAIK)</th>
-              <th class="col-sb">SB</th>
-            </tr>
-          </thead>
+        <table class="rk-table cols-8" id="table-j4">
+          <colgroup id="col-j4"></colgroup>
+          <thead id="thead-j4"></thead>
           <tbody id="tbody-j4"></tbody>
         </table>
       </div>
@@ -1479,7 +1342,7 @@
         <div class="rk-subbar-left">
           <span class="rk-form-title">FORM KOSTUM &amp; MAKE UP (JURI TUNGGAL)</span>
           <span class="rk-pill-stat total" id="sub-kostum">Total: 0 / 100</span>
-          <span class="rk-pill-stat draft" id="state-kostum">Belum disimpan</span>
+          <span class="rk-pill-stat draft" id="state-kostum">Belum lengkap</span>
         </div>
         <div class="rk-subbar-right">
           <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-kostum" data-unlock="kostum">Ubah Nilai</button>
@@ -1487,18 +1350,9 @@
         </div>
       </div>
       <div class="rk-table-wrap">
-        <table class="rk-table">
-          <thead>
-            <tr>
-              <th class="col-no">NO</th>
-              <th class="col-name">KRITERIA PENILAIAN</th>
-              <th class="col-zero">0</th>
-              <th class="col-k">K (KURANG)</th>
-              <th class="col-c">C (CUKUP)</th>
-              <th class="col-b">B (BAIK)</th>
-              <th class="col-sb">SB</th>
-            </tr>
-          </thead>
+        <table class="rk-table cols-6" id="table-kostum">
+          <colgroup id="col-kostum"></colgroup>
+          <thead id="thead-kostum"></thead>
           <tbody id="tbody-kostum"></tbody>
         </table>
       </div>
@@ -1575,7 +1429,6 @@
     </section>
   </main>
 
-  <!-- STICKY FOOTER SPESIFIK SESUAI TAB AKTIF (TIDAK AMBIGU) -->
   <footer class="rk-footer">
     <div class="rk-footer-inner">
       <div class="rk-foot-left">
@@ -1583,7 +1436,8 @@
           <div class="rk-prog-fill" id="footerProgFill"></div>
         </div>
         <span class="rk-foot-msg" id="footerStatusText">Memuat...</span>
-        <span class="rk-foot-tip" id="footerTip">Ketik angka + Enter pindah cepat • ←/→ ubah nilai • Ctrl+S simpan</span>
+        <span class="rk-keybuf-pill hidden" id="footerKeyBuf"></span>
+        <span class="rk-foot-tip" id="footerTip">Panah geser sorotan • Enter pilih &amp; turun lurus • Ctrl+S simpan</span>
       </div>
       <div class="rk-foot-right">
         <button type="button" id="footerBtnSave" class="rk-btn rk-btn-save">Simpan Nilai Juri 1</button>
