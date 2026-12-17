@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operator Checker PBB — LPBB Sandhyakala 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body class="theme-checker">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="top-mark">CK</div>
+        <div>
+          <div class="topbar-title">OPERATOR CHECKER PBB • SANDHYAKALA 2026</div>
+          <div class="topbar-sub">Checklist 21 Aba-Aba &amp; Pelanggaran Arena</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="role-pill" id="operatorBadge">-</span>
+        <button type="button" id="btnLogout" class="btn btn-top btn-sm">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="checker-shell">
+    <!-- PILIH PESERTA -->
+    <section class="card timer-hero">
+      <div class="hero-identity">
+        <div class="hero-no" id="heroNo">-</div>
+        <div>
+          <div class="hero-school" id="heroSchool">Memuat peserta...</div>
+          <div class="hero-meta">
+            <span class="chip" id="heroTingkatChip">SMP/MTs</span>
+            <span class="chip ok" id="chkStatDone">Ada: 0</span>
+            <span class="chip danger" id="chkStatMiss">Lewat: 0</span>
+            <span class="chip warn" id="chkStatPen">Penalti: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="parity-row">
+        <select id="selectTingkat" class="field-select" style="width:136px">
+          <option value="SMP/MTs">SMP/MTs</option>
+          <option value="SMA/SMK/MA">SMA/SMK/MA</option>
+        </select>
+        <div class="parity-row" id="parityGroup">
+          <button type="button" class="parity-pill active" data-parity="all">Semua</button>
+          <button type="button" class="parity-pill" data-parity="odd">Ganjil</button>
+          <button type="button" class="parity-pill" data-parity="even">Genap</button>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <select id="selectPeserta" class="field-select peserta-select"></select>
+        <button type="button" id="btnReloadPeserta" class="btn btn-outline btn-icon" title="Muat ulang data">&#8635;</button>
+      </div>
+      <div class="nav-row">
+        <button type="button" id="btnPrevPeserta" class="btn btn-outline btn-sm" style="flex:1">&larr; Sebelumnya</button>
+        <button type="button" id="btnNextPeserta" class="btn btn-outline btn-sm" style="flex:1">Berikutnya &rarr;</button>
+      </div>
+    </section>
+
+    <div id="lastLogBanner" class="info-banner hidden"></div>
+
+    <!-- CHECKLIST 21 ABA-ABA -->
+    <section class="card">
+      <div class="panel-head">
+        <div>
+          <h2>Checklist 21 Aba-Aba PBB</h2>
+          <p>Pantau urutan &amp; aba-aba yang dilaksanakan atau terlewat di lapangan.</p>
+        </div>
+        <div class="panel-actions">
+          <button type="button" id="btnAllOk" class="btn btn-outline btn-sm">Tandai Semua Ada</button>
+          <button type="button" id="btnResetChk" class="btn btn-outline-danger btn-sm">Reset</button>
+        </div>
+      </div>
+      <div id="checklistContainer"></div>
+    </section>
+
+    <!-- PELANGGARAN ARENA -->
+    <section class="card">
+      <div class="panel-head">
+        <div>
+          <h2>Pelanggaran Arena (Otomatis ke D41–D47)</h2>
+          <p>Waktu tampil (D43) dihitung otomatis dari Timer, tidak diubah oleh Checker.</p>
+        </div>
+        <span class="chip danger" id="penaltyBadge">Total: 0</span>
+      </div>
+      <div id="penaltyContainer"></div>
+    </section>
+
+    <!-- CATATAN LAPANGAN -->
+    <section class="card">
+      <h2 style="font-size:14px; font-weight:800; margin-bottom:6px;">Catatan Lapangan (Opsional)</h2>
+      <textarea id="inputNotes" class="field-input" placeholder="Contoh: Pasukan 1 orang menginjak garis sisi utara saat Haluan Kiri..."></textarea>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="footer-stats">
+        <span>Ada: <strong id="footDone">0/21</strong></span>
+        <span>Lewat: <strong id="footMiss">0</strong></span>
+        <span>Penalti Arena: <strong id="footPen" style="color:var(--rose)">0</strong></span>
+      </div>
+      <button type="button" id="btnSaveChecker" class="btn btn-green">Simpan Data Checker</button>
+    </div>
+  </footer>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loadingText">Memuat...</div>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="config.js"></script>
+  <script src="checker.js"></script>
+</body>
+</html>
