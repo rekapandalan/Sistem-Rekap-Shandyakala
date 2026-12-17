@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Rekap Nilai — LPBB Sandhyakala 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="top-mark">RA</div>
+        <div>
+          <div class="topbar-title">PANEL REKAP NILAI • LPBB SANDHYAKALA 2026</div>
+          <div class="topbar-sub" id="parityLabel">Memuat sesi...</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="role-pill" id="operatorBadge">-</span>
+        <button type="button" id="btnPrintPdfHeader" class="btn btn-top btn-sm">Cetak PDF F4</button>
+        <button type="button" id="btnLogout" class="btn btn-top btn-sm">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HEADER PESERTA + WAKTU CADANGAN -->
+    <section class="card">
+      <div class="hero-grid">
+        <div class="hero-identity">
+          <div class="hero-no" id="heroNo">-</div>
+          <div>
+            <div class="hero-school" id="heroSchool">Memuat peserta...</div>
+            <div class="hero-meta">
+              <span class="chip" id="heroTingkatChip">SMP/MTs</span>
+              <span class="chip warn" id="heroProgress">0 / 6 Form Tersimpan</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-controls">
+          <div class="nav-row">
+            <select id="selectTingkat" class="field-select tingkat-select">
+              <option value="SMP/MTs">SMP/MTs</option>
+              <option value="SMA/SMK/MA">SMA/SMK/MA</option>
+            </select>
+            <select id="selectPeserta" class="field-select peserta-select"></select>
+          </div>
+          <div class="nav-row">
+            <button type="button" id="btnPrevPeserta" class="btn btn-outline btn-sm" style="flex:1">&larr; Back</button>
+            <button type="button" id="btnReloadPeserta" class="btn btn-outline btn-sm" title="Muat ulang terbaru dari Spreadsheet">&#8635; Refresh</button>
+            <button type="button" id="btnNextPeserta" class="btn btn-outline btn-sm" style="flex:1">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div class="timer-strip">
+          <div class="timer-strip-top">
+            <span>WAKTU TAMPIL CADANGAN (MAX 9:00)</span>
+            <span id="timerSyncState">G6 &amp; G7</span>
+          </div>
+          <div class="timer-strip-row">
+            <div class="mini-tbox">
+              <span>TIMER 1 (G6)</span>
+              <input type="text" id="inputTimer1" value="0:00" maxlength="5" placeholder="0:00" />
+            </div>
+            <div class="mini-tbox">
+              <span>TIMER 2 (G7)</span>
+              <input type="text" id="inputTimer2" value="0:00" maxlength="5" placeholder="0:00" />
+            </div>
+            <div class="mini-tbox total" id="timerTotalBox">
+              <span>AKUMULASI</span>
+              <strong id="timerTotalVal">0:00</strong>
+            </div>
+            <button type="button" id="btnSaveTimeHeader" class="btn btn-primary btn-sm">Simpan Waktu</button>
+          </div>
+          <div id="overtimeHint" class="overtime-note hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 TAB TERPISAH PER JURI -->
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="j1">PBB &amp; Danpas • J1 <span class="tab-badge" id="badge-j1">0/27</span></button>
+      <button type="button" class="tab-btn" data-tab="j2">PBB &amp; Danpas • J2 <span class="tab-badge" id="badge-j2">0/27</span></button>
+      <button type="button" class="tab-btn" data-tab="j3">Vafor &amp; Danpas • J3 <span class="tab-badge" id="badge-j3">0/28</span></button>
+      <button type="button" class="tab-btn" data-tab="j4">Vafor &amp; Danpas • J4 <span class="tab-badge" id="badge-j4">0/28</span></button>
+      <button type="button" class="tab-btn" data-tab="kostum">Kostum &amp; Makeup <span class="tab-badge" id="badge-kostum">0/10</span></button>
+      <button type="button" class="tab-btn" data-tab="pengurangan">Pengurangan Poin <span class="tab-badge" id="badge-pengurangan">0</span></button>
+      <button type="button" class="tab-btn" data-tab="rekap">Rekap Nilai</button>
+    </nav>
+
+    <!-- TAB J1 -->
+    <section id="panel-j1" class="tab-panel active">
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>PBB &amp; Danpas • Juri 1 (Pelda Budi Santoso)</h2>
+            <p>Kolom C • Ketik angka + Enter untuk pindah cepat, Panah Kiri/Kanan ubah nilai, Ctrl+S simpan.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="chip ok" id="sub-j1">Total: 0 / 950</span>
+            <button type="button" class="btn btn-green btn-sm" id="btnSave-j1">Simpan Tab J1</button>
+          </div>
+        </div>
+        <div id="lock-j1" class="lock-banner hidden">
+          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
+          <button type="button" class="btn btn-outline btn-sm" data-unlock="j1">Ubah Nilai</button>
+        </div>
+        <div class="section-bar">A. PBB (21 Aba-Aba • Max 855)</div>
+        <div id="list-j1-PBB" class="rubric-grid"></div>
+        <div class="section-bar">B. DANPAS PBB (6 Kriteria • Max 95)</div>
+        <div id="list-j1-DANPAS_PBB" class="rubric-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB J2 -->
+    <section id="panel-j2" class="tab-panel">
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>PBB &amp; Danpas • Juri 2 (Sertu Ladi)</h2>
+            <p>Kolom D • Ketik angka + Enter untuk pindah cepat, Panah Kiri/Kanan ubah nilai, Ctrl+S simpan.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="chip ok" id="sub-j2">Total: 0 / 950</span>
+            <button type="button" class="btn btn-green btn-sm" id="btnSave-j2">Simpan Tab J2</button>
+          </div>
+        </div>
+        <div id="lock-j2" class="lock-banner hidden">
+          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
+          <button type="button" class="btn btn-outline btn-sm" data-unlock="j2">Ubah Nilai</button>
+        </div>
+        <div class="section-bar">A. PBB (21 Aba-Aba • Max 855)</div>
+        <div id="list-j2-PBB" class="rubric-grid"></div>
+        <div class="section-bar">B. DANPAS PBB (6 Kriteria • Max 95)</div>
+        <div id="list-j2-DANPAS_PBB" class="rubric-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB J3 -->
+    <section id="panel-j3" class="tab-panel">
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>Vafor &amp; Danpas • Juri 3 (Aditya Rendy)</h2>
+            <p>Kolom H • Klik <b>Tanpa Vafor (J3)</b> untuk mengisi 0 seluruh item J3 sekaligus penalti -100 di D57.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="chip ok" id="sub-j3">Total: 0 / 500</span>
+            <button type="button" class="btn btn-outline-danger btn-sm" id="btnTanpaVafor-j3">Tanpa Vafor (J3)</button>
+            <button type="button" class="btn btn-green btn-sm" id="btnSave-j3">Simpan Tab J3</button>
+          </div>
+        </div>
+        <div id="lock-j3" class="lock-banner hidden">
+          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
+          <button type="button" class="btn btn-outline btn-sm" data-unlock="j3">Ubah Nilai</button>
+        </div>
+        <div class="section-bar">C. VARIASI (10 Kriteria • Max 200)</div>
+        <div id="list-j3-VARIASI" class="rubric-grid"></div>
+        <div class="section-bar">D. FORMASI (13 Kriteria • Max 250)</div>
+        <div id="list-j3-FORMASI" class="rubric-grid"></div>
+        <div class="section-bar">E. DANPAS VAFOR (5 Kriteria • Max 50)</div>
+        <div id="list-j3-DANPAS_VAFOR" class="rubric-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB J4 -->
+    <section id="panel-j4" class="tab-panel">
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>Vafor &amp; Danpas • Juri 4 (Dimas Pratama M)</h2>
+            <p>Kolom I • Klik <b>Tanpa Vafor (J4)</b> untuk mengisi 0 seluruh item J4 sekaligus penalti -100 di D57.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="chip ok" id="sub-j4">Total: 0 / 500</span>
+            <button type="button" class="btn btn-outline-danger btn-sm" id="btnTanpaVafor-j4">Tanpa Vafor (J4)</button>
+            <button type="button" class="btn btn-green btn-sm" id="btnSave-j4">Simpan Tab J4</button>
+          </div>
+        </div>
+        <div id="lock-j4" class="lock-banner hidden">
+          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
+          <button type="button" class="btn btn-outline btn-sm" data-unlock="j4">Ubah Nilai</button>
+        </div>
+        <div class="section-bar">C. VARIASI (10 Kriteria • Max 200)</div>
+        <div id="list-j4-VARIASI" class="rubric-grid"></div>
+        <div class="section-bar">D. FORMASI (13 Kriteria • Max 250)</div>
+        <div id="list-j4-FORMASI" class="rubric-grid"></div>
+        <div class="section-bar">E. DANPAS VAFOR (5 Kriteria • Max 50)</div>
+        <div id="list-j4-DANPAS_VAFOR" class="rubric-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB KOSTUM & MAKEUP -->
+    <section id="panel-kostum" class="tab-panel">
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>F. Kostum &amp; G. Make Up (Juri Tunggal)</h2>
+            <p>Kolom H • Kostum H44:H48 &amp; Make Up H51:H55.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="chip ok" id="sub-kostum">Total: 0 / 100</span>
+            <button type="button" class="btn btn-green btn-sm" id="btnSave-kostum">Simpan Kostum &amp; Makeup</button>
+          </div>
+        </div>
+        <div id="lock-kostum" class="lock-banner hidden">
+          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
+          <button type="button" class="btn btn-outline btn-sm" data-unlock="kostum">Ubah Nilai</button>
+        </div>
+        <div class="section-bar">F. KOSTUM (5 Kriteria • Max 50)</div>
+        <div id="list-kostum-KOSTUM" class="rubric-grid"></div>
+        <div class="section-bar">G. MAKE UP (5 Kriteria • Max 50)</div>
+        <div id="list-kostum-MAKEUP" class="rubric-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB PENGURANGAN POIN -->
+    <section id="panel-pengurangan" class="tab-panel">
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>Pengurangan Poin Peringkat &amp; Umum</h2>
+            <p>D43 (Waktu) dihitung otomatis dari G6 &amp; G7. Klik tombol angka untuk preset cepat.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="chip danger" id="sub-pen-peringkat">Peringkat: 0</span>
+            <span class="chip danger" id="sub-pen-umum">Umum: 0</span>
+            <button type="button" class="btn btn-green btn-sm" id="btnSave-pengurangan">Simpan Pengurangan</button>
+          </div>
+        </div>
+        <div id="lock-pengurangan" class="lock-banner hidden">
+          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
+          <button type="button" class="btn btn-outline btn-sm" data-unlock="pengurangan">Ubah Nilai</button>
+        </div>
+        <div id="checkerNoteBanner" class="info-banner hidden"></div>
+        <div class="two-col">
+          <div>
+            <div class="section-bar" style="margin-top:0">G. PENGURANGAN PERINGKAT (D41:D47)</div>
+            <div id="list-pen-PERINGKAT"></div>
+          </div>
+          <div>
+            <div class="section-bar" style="margin-top:0">H. PENGURANGAN UMUM (D50:D57)</div>
+            <div id="list-pen-UMUM"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB REKAP NILAI -->
+    <section id="panel-rekap" class="tab-panel">
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>Rekap Nilai &amp; Cetak Lembar Penilaian</h2>
+            <p>Ringkasan real-time sebelum &amp; sesudah disimpan ke Spreadsheet. PDF default F4 (Folio).</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" id="btnPrintPdfRekap" class="btn btn-primary btn-sm">Cetak PDF F4</button>
+            <button type="button" id="btnSaveAllRekap" class="btn btn-green btn-sm">Simpan Semua Tab</button>
+          </div>
+        </div>
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Kategori / Juri</th>
+              <th style="text-align:right">Poin</th>
+            </tr>
+          </thead>
+          <tbody id="rekapSummaryBody"></tbody>
+        </table>
+        <div class="section-bar">Status Penyimpanan Per Form</div>
+        <div id="rekapStatusGrid" class="status-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="footer-stats">
+        <span>Peringkat: <strong id="footerPeringkat">0</strong></span>
+        <span>|</span>
+        <span>Sementara Umum: <strong id="footerUmum">0</strong></span>
+      </div>
+      <div class="panel-actions">
+        <button type="button" id="btnSaveAllFooter" class="btn btn-green">Simpan Semua Nilai</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loadingText">Memuat...</div>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="config.js"></script>
+  <script src="rekap.js"></script>
+</body>
+</html>
