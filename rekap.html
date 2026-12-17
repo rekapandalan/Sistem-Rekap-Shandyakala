@@ -3,291 +3,1593 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Rekap Nilai — LPBB Sandhyakala 2026</title>
+  <title>Rekap Nilai — LPBB Sandhyakala</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <style>
+    :root {
+      --bg: #dde3ea;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #d5dce4;
+      --border-strong: #b8c2ce;
+      --text: #0f172a;
+      --muted: #64748b;
+
+      --hdr-bg: #1c0f11;
+      --hdr-surface: rgba(255, 255, 255, 0.07);
+      --hdr-border: rgba(255, 255, 255, 0.14);
+      --sec-bg: #261417;
+
+      --accent: #b91c1c;
+      --accent-hover: #991b1b;
+      --accent-dark: #881313;
+      --accent-soft: #fef2f2;
+      --accent-border: #fecaca;
+
+      --green: #059669;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --green-border: #86efac;
+
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+    }
+
+    body.theme-genap {
+      --hdr-bg: #0c172a;
+      --sec-bg: #132340;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-dark: #172e78;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.4;
+      padding-bottom: 68px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== SINGLE INTEGRATED DARK HEADER ==================== */
+    .rk-header {
+      background: linear-gradient(180deg, var(--hdr-bg) 0%, #161012 100%);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    body.theme-genap .rk-header {
+      background: linear-gradient(180deg, #0b1629 0%, #0f1d36 100%);
+    }
+
+    .rk-header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px 0;
+    }
+
+    /* Baris 1: Judul ramping + toggle tingkat + cetak PDF + keluar */
+    .rk-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--hdr-border);
+    }
+
+    .rk-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+
+    .rk-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+      flex-shrink: 0;
+    }
+
+    body.theme-genap .rk-dot {
+      background: #3b82f6;
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.7);
+    }
+
+    .rk-brand span.rk-sub-brand {
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 0;
+    }
+
+    .rk-top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rk-seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--hdr-border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .rk-seg-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rk-seg-btn:hover { color: #ffffff; }
+
+    .rk-seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .rk-parity-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--hdr-border);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .rk-top-btn {
+      border: 1px solid var(--hdr-border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rk-top-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Baris 2: Urut + Nama Sekolah + Timer PBB/Vafor + Dropdown/Back/Next */
+    .rk-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .rk-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .rk-urut-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .rk-urut-box small {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      opacity: 0.88;
+      line-height: 1;
+    }
+
+    .rk-urut-box strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .rk-school-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .rk-meta-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 1px 8px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .rk-school-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .rk-status-line {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 2px;
+    }
+
+    .rk-status-line strong { color: #6ee7b7; }
+    .rk-status-line strong.warn { color: #fcd34d; }
+
+    /* Timer inline */
+    .rk-timer-box {
+      background: var(--hdr-surface);
+      border: 1px solid var(--hdr-border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rk-timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .rk-timer-status {
+      color: #6ee7b7;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .rk-timer-status.over {
+      color: #fda4af;
+    }
+
+    .rk-timer-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .rk-tfield {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 3px 8px;
+      min-width: 78px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rk-tfield span {
+      font-size: 9px;
+      font-weight: 800;
+      color: #64748b;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .rk-tfield input {
+      width: 58px;
+      border: none;
+      background: transparent;
+      color: #0f172a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 800;
+      outline: none;
+      line-height: 1.25;
+    }
+
+    .rk-tfield.total {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      min-width: 66px;
+      text-align: center;
+    }
+
+    .rk-tfield.total span { color: var(--accent); }
+
+    .rk-tfield.total strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    .rk-tfield.total.over {
+      background: #ffe4e6;
+      border-color: #fda4af;
+    }
+
+    .rk-tfield.total.over span,
+    .rk-tfield.total.over strong {
+      color: #be123c;
+    }
+
+    .rk-timer-save {
+      height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rk-timer-save:hover { background: var(--accent-hover); }
+
+    /* Navigasi peserta kanan */
+    .rk-nav-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .rk-select-peserta {
+      height: 38px;
+      min-width: 235px;
+      max-width: 290px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+
+    .rk-nav-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rk-nav-btn.icon {
+      width: 38px;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 16px;
+    }
+
+    .rk-nav-btn.icon:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .rk-nav-btn.back {
+      background: rgba(255, 255, 255, 0.5);
+      color: #1e293b;
+    }
+
+    .rk-nav-btn.back:hover { background: rgba(255, 255, 255, 0.72); }
+
+    .rk-nav-btn.next {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .rk-nav-btn.next:hover { background: var(--accent-hover); }
+
+    /* Baris 3: TabStrip flush ke konten */
+    .rk-tabs {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-top: 2px;
+    }
+
+    .rk-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex: 1 0 auto;
+      min-height: 39px;
+      padding: 8px 13px;
+      border: none;
+      border-radius: 9px 9px 0 0;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.85);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .rk-tab-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .rk-tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .rk-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .rk-tab-btn.active .rk-tab-badge {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .rk-tab-badge.saved {
+      background: #86efac !important;
+      color: #065f46 !important;
+    }
+
+    /* ==================== WORKSPACE ==================== */
+    .rk-workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: #ffffff;
+      min-height: calc(100vh - 180px);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .rk-panel { display: none; }
+    .rk-panel.active { display: block; }
+
+    /* Subbar aksi di atas tabel */
+    .rk-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rk-subbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rk-form-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.25px;
+    }
+
+    .rk-pill-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .rk-pill-stat.total {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .rk-pill-stat.saved {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: #065f46;
+    }
+
+    .rk-pill-stat.draft {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+    }
+
+    .rk-subbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rk-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 8px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .rk-btn:active:not(:disabled) { transform: scale(0.98); }
+    .rk-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .rk-btn-save {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .rk-btn-save:hover:not(:disabled) { background: var(--green-dark); }
+
+    .rk-btn-edit {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .rk-btn-edit:hover:not(:disabled) { background: #fde68a; }
+
+    .rk-btn-edit-solid {
+      background: #f59e0b;
+      color: #1e293b;
+    }
+
+    .rk-btn-edit-solid:hover:not(:disabled) { background: #d97706; color: #ffffff; }
+
+    .rk-btn-vafor0 {
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      color: #be123c;
+    }
+
+    .rk-btn-vafor0:hover:not(:disabled) { background: #ffe4e6; }
+
+    .rk-btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .rk-btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
+
+    /* ==================== COLOR-CODED SCORING TABLE ==================== */
+    .rk-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .rk-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    .rk-table thead th {
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      text-align: center;
+      border-bottom: 2px solid #cbd5e1;
+      border-right: 1px solid #d5dce4;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .rk-table thead th.col-no {
+      width: 46px;
+      background: #e8eef4;
+      text-align: center;
+    }
+
+    .rk-table thead th.col-name {
+      text-align: left;
+      padding-left: 14px;
+      background: #e8eef4;
+    }
+
+    .rk-table thead th.col-zero {
+      width: 72px;
+      background: #d8e1ec;
+    }
+
+    .rk-table thead th.col-k {
+      background: #f3b8bf;
+      color: #7f1d1d;
+    }
+
+    .rk-table thead th.col-c {
+      background: #f7db86;
+      color: #78350f;
+    }
+
+    .rk-table thead th.col-b {
+      background: #b5e3be;
+      color: #14532d;
+    }
+
+    .rk-table thead th.col-sb {
+      width: 78px;
+      background: #b2cff6;
+      color: #1e3a8a;
+      border-right: none;
+    }
+
+    .rk-table tr.rk-sec-row td {
+      background: var(--sec-bg);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      padding: 9px 14px;
+      border-top: 1px solid #1e293b;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .rk-table tbody tr.rk-row {
+      border-bottom: 1px solid #dbe2ea;
+      outline: none;
+      transition: background-color 0.1s ease;
+    }
+
+    .rk-table tbody tr.rk-row:focus {
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .rk-table tbody td {
+      padding: 9px 7px;
+      border-right: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    .rk-table tbody td:last-child { border-right: none; }
+
+    .rk-table td.cell-no {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #047857;
+      background: #f8fafc;
+    }
+
+    .rk-table tbody tr.rk-row.is-zero td.cell-no {
+      color: #be123c;
+    }
+
+    .rk-table td.cell-name {
+      padding: 10px 14px;
+      background: #ffffff;
+    }
+
+    .rk-move-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .rk-move-max {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .rk-table td.cell-zero { background: #f3f6fa; text-align: center; }
+    .rk-table td.cell-k    { background: #fdf1f2; }
+    .rk-table td.cell-c    { background: #fef8e4; }
+    .rk-table td.cell-b    { background: #edf9f0; }
+    .rk-table td.cell-sb   { background: #edf3fc; text-align: center; }
+
+    .rk-btn-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+    }
+
+    .rk-cap {
+      min-width: 50px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .rk-cap:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .rk-cap.active {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+    }
+
+    .rk-cap.zero-btn.active {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #ffffff;
+    }
+
+    .rk-cap:disabled {
+      cursor: default;
+    }
+
+    .rk-cap:disabled:not(.active) {
+      opacity: 0.72;
+      color: #475569;
+    }
+
+    /* ==================== PENGURANGAN POIN ==================== */
+    .rk-pen-wrap {
+      padding: 16px;
+    }
+
+    .rk-note-banner {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .rk-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rk-pen-sec-title {
+      background: var(--sec-bg);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 9px 13px;
+      border-radius: 9px 9px 0 0;
+    }
+
+    .rk-pen-list {
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 9px 9px;
+      overflow: hidden;
+    }
+
+    .rk-pen-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+      flex-wrap: wrap;
+    }
+
+    .rk-pen-item:last-child { border-bottom: none; }
+    .rk-pen-item.active-pen { background: #fff5f6; }
+
+    .rk-pen-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .rk-pen-unit {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--rose);
+      margin-top: 1px;
+    }
+
+    .rk-pen-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rk-preset {
+      min-width: 30px;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rk-preset:hover:not(:disabled) { background: #e2e8f0; }
+
+    .rk-pen-qty {
+      width: 60px;
+      height: 34px;
+      text-align: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+
+    .rk-pen-total {
+      min-width: 68px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* ==================== TAB REKAP NILAI (MATCH REFERENCE) ==================== */
+    .rk-rekap-wrap {
+      padding: 20px 18px 28px;
+      background: #eef2f6;
+      min-height: calc(100vh - 220px);
+    }
+
+    .rk-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .rk-kpi-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .rk-kpi-card span {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .rk-kpi-card strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.15;
+      margin-top: 6px;
+    }
+
+    .rk-kpi-card.accent {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .rk-kpi-card.accent-dark {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .rk-kpi-card.accent span,
+    .rk-kpi-card.accent strong,
+    .rk-kpi-card.accent-dark span,
+    .rk-kpi-card.accent-dark strong {
+      color: #ffffff;
+    }
+
+    .rk-summary-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .rk-summary-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+    }
+
+    .rk-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .rk-summary-table td {
+      padding: 12px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .rk-summary-table tr:last-child td { border-bottom: none; }
+
+    .rk-summary-table td.code {
+      width: 54px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .rk-summary-table td.max {
+      width: 130px;
+      color: #64748b;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .rk-summary-table td.score {
+      width: 110px;
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .rk-summary-table td.score.neg {
+      color: #dc2626;
+    }
+
+    .rk-form-status-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .rk-st-tile {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .rk-st-tile:hover { border-color: var(--accent); }
+
+    .rk-st-tile.ok {
+      border-color: #86efac;
+      background: #ecfdf5;
+    }
+
+    .rk-st-tile.dirty {
+      border-color: #fcd34d;
+      background: #fffbeb;
+    }
+
+    .rk-st-tile strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .rk-st-tile span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .rk-st-tile.ok span { color: #047857; }
+    .rk-st-tile.dirty span { color: #b45309; }
+
+    .rk-rekap-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== STICKY BOTTOM BAR ==================== */
+    .rk-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #f8fafc;
+      border-top: 1px solid #cbd5e1;
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    .rk-footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .rk-foot-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .rk-prog-track {
+      width: 130px;
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .rk-prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.2s ease;
+    }
+
+    .rk-prog-fill.draft { background: var(--accent); }
+
+    .rk-foot-msg {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .rk-foot-tip {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .rk-foot-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== LOADING & TOAST ==================== */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #10b981;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(400px, calc(100vw - 32px));
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border-left: 4px solid #10b981;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.26);
+    }
+
+    .toast.error { border-left-color: #f43f5e; }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 1120px) {
+      .rk-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rk-form-status-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .rk-two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .rk-select-peserta { min-width: 180px; flex: 1; }
+      .rk-timer-row { flex-wrap: wrap; }
+      .rk-form-status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rk-foot-tip { display: none; }
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-left">
-        <div class="top-mark">RA</div>
-        <div>
-          <div class="topbar-title">PANEL REKAP NILAI • LPBB SANDHYAKALA 2026</div>
-          <div class="topbar-sub" id="parityLabel">Memuat sesi...</div>
+  <!-- SATU HEADER GELAP TERPADU (TANPA PANEL MERAH TERPISAH) -->
+  <header class="rk-header">
+    <div class="rk-header-inner">
+      <div class="rk-top-row">
+        <div class="rk-brand">
+          <span class="rk-dot"></span>
+          <span>REKAP NILAI LPBB SANDHYAKALA</span>
+          <span class="rk-sub-brand">• Rekap Andalan</span>
+        </div>
+        <div class="rk-top-controls">
+          <div class="rk-seg" id="tingkatSwitch">
+            <button type="button" class="rk-seg-btn active" data-tingkat="SMP/MTs">SMP/MTs</button>
+            <button type="button" class="rk-seg-btn" data-tingkat="SMA/SMK/MA">SMA/SMK/MA</button>
+          </div>
+          <span class="rk-parity-badge" id="parityBadge">GANJIL</span>
+          <button type="button" id="btnPrintPdfTop" class="rk-top-btn">Cetak PDF F4</button>
+          <button type="button" id="btnLogout" class="rk-top-btn">Keluar</button>
         </div>
       </div>
-      <div class="topbar-right">
-        <span class="role-pill" id="operatorBadge">-</span>
-        <button type="button" id="btnPrintPdfHeader" class="btn btn-top btn-sm">Cetak PDF F4</button>
-        <button type="button" id="btnLogout" class="btn btn-top btn-sm">Keluar</button>
+
+      <div class="rk-main-row">
+        <div class="rk-identity">
+          <div class="rk-urut-box">
+            <small>URUT</small>
+            <strong id="heroNo">-</strong>
+          </div>
+          <div>
+            <div class="rk-school-meta">
+              <span>PESERTA AKTIF</span>
+              <span class="rk-meta-pill" id="heroMetaPill">SMP/MTs • GANJIL</span>
+            </div>
+            <div class="rk-school-name" id="heroSchool">Memuat peserta...</div>
+            <div class="rk-status-line">Status Rekap: <strong id="heroProgress" class="warn">0 / 6 Form Tersimpan</strong></div>
+          </div>
+        </div>
+
+        <div class="rk-timer-box">
+          <div class="rk-timer-head">
+            <span>WAKTU TAMPIL (MAX 9:00)</span>
+            <span class="rk-timer-status" id="timerStatusHint">Aman • Tanpa minus</span>
+          </div>
+          <div class="rk-timer-row">
+            <div class="rk-tfield">
+              <span>Timer PBB</span>
+              <input type="text" id="inputTimerPbb" value="0:00" maxlength="5" placeholder="0:00" />
+            </div>
+            <div class="rk-tfield">
+              <span>Timer Vafor</span>
+              <input type="text" id="inputTimerVafor" value="0:00" maxlength="5" placeholder="0:00" />
+            </div>
+            <div class="rk-tfield total" id="timerTotalBox">
+              <span>Total</span>
+              <strong id="timerTotalVal">0:00</strong>
+            </div>
+            <button type="button" id="btnSaveTime" class="rk-timer-save">Simpan Waktu</button>
+          </div>
+        </div>
+
+        <div class="rk-nav-box">
+          <select id="selectPeserta" class="rk-select-peserta"></select>
+          <button type="button" id="btnReloadPeserta" class="rk-nav-btn icon" title="Muat ulang data terbaru">&#8635;</button>
+          <button type="button" id="btnPrevPeserta" class="rk-nav-btn back">&larr; Back</button>
+          <button type="button" id="btnNextPeserta" class="rk-nav-btn next">Next &rarr;</button>
+        </div>
       </div>
+
+      <nav class="rk-tabs" role="tablist">
+        <button type="button" class="rk-tab-btn active" data-tab="j1">PBB &amp; Danpas • J1 <span class="rk-tab-badge" id="badge-j1">0/27</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="j2">PBB &amp; Danpas • J2 <span class="rk-tab-badge" id="badge-j2">0/27</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="j3">Vafor &amp; Danpas • J3 <span class="rk-tab-badge" id="badge-j3">0/28</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="j4">Vafor &amp; Danpas • J4 <span class="rk-tab-badge" id="badge-j4">0/28</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="kostum">Kostum &amp; Makeup <span class="rk-tab-badge" id="badge-kostum">0/10</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="pengurangan">Pengurangan Poin <span class="rk-tab-badge" id="badge-pengurangan">0</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="rekap">Rekap Nilai <span class="rk-tab-badge" id="badge-rekap">0/6</span></button>
+      </nav>
     </div>
   </header>
 
-  <main class="container">
-    <!-- HEADER PESERTA + WAKTU CADANGAN -->
-    <section class="card">
-      <div class="hero-grid">
-        <div class="hero-identity">
-          <div class="hero-no" id="heroNo">-</div>
-          <div>
-            <div class="hero-school" id="heroSchool">Memuat peserta...</div>
-            <div class="hero-meta">
-              <span class="chip" id="heroTingkatChip">SMP/MTs</span>
-              <span class="chip warn" id="heroProgress">0 / 6 Form Tersimpan</span>
-            </div>
-          </div>
+  <main class="rk-workspace">
+    <!-- TAB J1 -->
+    <section id="panel-j1" class="rk-panel active">
+      <div class="rk-subbar">
+        <div class="rk-subbar-left">
+          <span class="rk-form-title">FORM PBB &amp; DANPAS — JURI 1 (Pelda Budi Santoso)</span>
+          <span class="rk-pill-stat total" id="sub-j1">Total Juri 1: 0 / 950</span>
+          <span class="rk-pill-stat draft" id="state-j1">Belum disimpan</span>
         </div>
-
-        <div class="nav-controls">
-          <div class="nav-row">
-            <select id="selectTingkat" class="field-select tingkat-select">
-              <option value="SMP/MTs">SMP/MTs</option>
-              <option value="SMA/SMK/MA">SMA/SMK/MA</option>
-            </select>
-            <select id="selectPeserta" class="field-select peserta-select"></select>
-          </div>
-          <div class="nav-row">
-            <button type="button" id="btnPrevPeserta" class="btn btn-outline btn-sm" style="flex:1">&larr; Back</button>
-            <button type="button" id="btnReloadPeserta" class="btn btn-outline btn-sm" title="Muat ulang terbaru dari Spreadsheet">&#8635; Refresh</button>
-            <button type="button" id="btnNextPeserta" class="btn btn-outline btn-sm" style="flex:1">Next &rarr;</button>
-          </div>
-        </div>
-
-        <div class="timer-strip">
-          <div class="timer-strip-top">
-            <span>WAKTU TAMPIL CADANGAN (MAX 9:00)</span>
-            <span id="timerSyncState">G6 &amp; G7</span>
-          </div>
-          <div class="timer-strip-row">
-            <div class="mini-tbox">
-              <span>TIMER 1 (G6)</span>
-              <input type="text" id="inputTimer1" value="0:00" maxlength="5" placeholder="0:00" />
-            </div>
-            <div class="mini-tbox">
-              <span>TIMER 2 (G7)</span>
-              <input type="text" id="inputTimer2" value="0:00" maxlength="5" placeholder="0:00" />
-            </div>
-            <div class="mini-tbox total" id="timerTotalBox">
-              <span>AKUMULASI</span>
-              <strong id="timerTotalVal">0:00</strong>
-            </div>
-            <button type="button" id="btnSaveTimeHeader" class="btn btn-primary btn-sm">Simpan Waktu</button>
-          </div>
-          <div id="overtimeHint" class="overtime-note hidden"></div>
+        <div class="rk-subbar-right">
+          <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j1" data-unlock="j1">Ubah Nilai</button>
+          <button type="button" class="rk-btn rk-btn-save" id="btnSave-j1">Simpan Nilai Juri 1</button>
         </div>
       </div>
-    </section>
-
-    <!-- 7 TAB TERPISAH PER JURI -->
-    <nav class="tabs-bar" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="j1">PBB &amp; Danpas • J1 <span class="tab-badge" id="badge-j1">0/27</span></button>
-      <button type="button" class="tab-btn" data-tab="j2">PBB &amp; Danpas • J2 <span class="tab-badge" id="badge-j2">0/27</span></button>
-      <button type="button" class="tab-btn" data-tab="j3">Vafor &amp; Danpas • J3 <span class="tab-badge" id="badge-j3">0/28</span></button>
-      <button type="button" class="tab-btn" data-tab="j4">Vafor &amp; Danpas • J4 <span class="tab-badge" id="badge-j4">0/28</span></button>
-      <button type="button" class="tab-btn" data-tab="kostum">Kostum &amp; Makeup <span class="tab-badge" id="badge-kostum">0/10</span></button>
-      <button type="button" class="tab-btn" data-tab="pengurangan">Pengurangan Poin <span class="tab-badge" id="badge-pengurangan">0</span></button>
-      <button type="button" class="tab-btn" data-tab="rekap">Rekap Nilai</button>
-    </nav>
-
-    <!-- TAB J1 -->
-    <section id="panel-j1" class="tab-panel active">
-      <div class="card">
-        <div class="panel-head">
-          <div>
-            <h2>PBB &amp; Danpas • Juri 1 (Pelda Budi Santoso)</h2>
-            <p>Kolom C • Ketik angka + Enter untuk pindah cepat, Panah Kiri/Kanan ubah nilai, Ctrl+S simpan.</p>
-          </div>
-          <div class="panel-actions">
-            <span class="chip ok" id="sub-j1">Total: 0 / 950</span>
-            <button type="button" class="btn btn-green btn-sm" id="btnSave-j1">Simpan Tab J1</button>
-          </div>
-        </div>
-        <div id="lock-j1" class="lock-banner hidden">
-          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
-          <button type="button" class="btn btn-outline btn-sm" data-unlock="j1">Ubah Nilai</button>
-        </div>
-        <div class="section-bar">A. PBB (21 Aba-Aba • Max 855)</div>
-        <div id="list-j1-PBB" class="rubric-grid"></div>
-        <div class="section-bar">B. DANPAS PBB (6 Kriteria • Max 95)</div>
-        <div id="list-j1-DANPAS_PBB" class="rubric-grid"></div>
+      <div class="rk-table-wrap">
+        <table class="rk-table">
+          <thead>
+            <tr>
+              <th class="col-no">NO</th>
+              <th class="col-name">ABA-ABA / MATERI PENILAIAN</th>
+              <th class="col-zero">0</th>
+              <th class="col-k">K (KURANG)</th>
+              <th class="col-c">C (CUKUP)</th>
+              <th class="col-b">B (BAIK)</th>
+              <th class="col-sb">SB</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-j1"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- TAB J2 -->
-    <section id="panel-j2" class="tab-panel">
-      <div class="card">
-        <div class="panel-head">
-          <div>
-            <h2>PBB &amp; Danpas • Juri 2 (Sertu Ladi)</h2>
-            <p>Kolom D • Ketik angka + Enter untuk pindah cepat, Panah Kiri/Kanan ubah nilai, Ctrl+S simpan.</p>
-          </div>
-          <div class="panel-actions">
-            <span class="chip ok" id="sub-j2">Total: 0 / 950</span>
-            <button type="button" class="btn btn-green btn-sm" id="btnSave-j2">Simpan Tab J2</button>
-          </div>
+    <section id="panel-j2" class="rk-panel">
+      <div class="rk-subbar">
+        <div class="rk-subbar-left">
+          <span class="rk-form-title">FORM PBB &amp; DANPAS — JURI 2 (Sertu Ladi)</span>
+          <span class="rk-pill-stat total" id="sub-j2">Total Juri 2: 0 / 950</span>
+          <span class="rk-pill-stat draft" id="state-j2">Belum disimpan</span>
         </div>
-        <div id="lock-j2" class="lock-banner hidden">
-          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
-          <button type="button" class="btn btn-outline btn-sm" data-unlock="j2">Ubah Nilai</button>
+        <div class="rk-subbar-right">
+          <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j2" data-unlock="j2">Ubah Nilai</button>
+          <button type="button" class="rk-btn rk-btn-save" id="btnSave-j2">Simpan Nilai Juri 2</button>
         </div>
-        <div class="section-bar">A. PBB (21 Aba-Aba • Max 855)</div>
-        <div id="list-j2-PBB" class="rubric-grid"></div>
-        <div class="section-bar">B. DANPAS PBB (6 Kriteria • Max 95)</div>
-        <div id="list-j2-DANPAS_PBB" class="rubric-grid"></div>
+      </div>
+      <div class="rk-table-wrap">
+        <table class="rk-table">
+          <thead>
+            <tr>
+              <th class="col-no">NO</th>
+              <th class="col-name">ABA-ABA / MATERI PENILAIAN</th>
+              <th class="col-zero">0</th>
+              <th class="col-k">K (KURANG)</th>
+              <th class="col-c">C (CUKUP)</th>
+              <th class="col-b">B (BAIK)</th>
+              <th class="col-sb">SB</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-j2"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- TAB J3 -->
-    <section id="panel-j3" class="tab-panel">
-      <div class="card">
-        <div class="panel-head">
-          <div>
-            <h2>Vafor &amp; Danpas • Juri 3 (Aditya Rendy)</h2>
-            <p>Kolom H • Klik <b>Tanpa Vafor (J3)</b> untuk mengisi 0 seluruh item J3 sekaligus penalti -100 di D57.</p>
-          </div>
-          <div class="panel-actions">
-            <span class="chip ok" id="sub-j3">Total: 0 / 500</span>
-            <button type="button" class="btn btn-outline-danger btn-sm" id="btnTanpaVafor-j3">Tanpa Vafor (J3)</button>
-            <button type="button" class="btn btn-green btn-sm" id="btnSave-j3">Simpan Tab J3</button>
-          </div>
+    <section id="panel-j3" class="rk-panel">
+      <div class="rk-subbar">
+        <div class="rk-subbar-left">
+          <span class="rk-form-title">FORM VAFOR &amp; DANPAS — JURI 3 (Aditya Rendy)</span>
+          <span class="rk-pill-stat total" id="sub-j3">Total Juri 3: 0 / 500</span>
+          <span class="rk-pill-stat draft" id="state-j3">Belum disimpan</span>
         </div>
-        <div id="lock-j3" class="lock-banner hidden">
-          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
-          <button type="button" class="btn btn-outline btn-sm" data-unlock="j3">Ubah Nilai</button>
+        <div class="rk-subbar-right">
+          <button type="button" class="rk-btn rk-btn-vafor0" id="btnTanpaVafor-j3">Tanpa Vafor (J3)</button>
+          <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j3" data-unlock="j3">Ubah Nilai</button>
+          <button type="button" class="rk-btn rk-btn-save" id="btnSave-j3">Simpan Nilai Juri 3</button>
         </div>
-        <div class="section-bar">C. VARIASI (10 Kriteria • Max 200)</div>
-        <div id="list-j3-VARIASI" class="rubric-grid"></div>
-        <div class="section-bar">D. FORMASI (13 Kriteria • Max 250)</div>
-        <div id="list-j3-FORMASI" class="rubric-grid"></div>
-        <div class="section-bar">E. DANPAS VAFOR (5 Kriteria • Max 50)</div>
-        <div id="list-j3-DANPAS_VAFOR" class="rubric-grid"></div>
+      </div>
+      <div class="rk-table-wrap">
+        <table class="rk-table">
+          <thead>
+            <tr>
+              <th class="col-no">NO</th>
+              <th class="col-name">KRITERIA PENILAIAN</th>
+              <th class="col-zero">0</th>
+              <th class="col-k">K (KURANG)</th>
+              <th class="col-c">C (CUKUP)</th>
+              <th class="col-b">B (BAIK)</th>
+              <th class="col-sb">SB</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-j3"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- TAB J4 -->
-    <section id="panel-j4" class="tab-panel">
-      <div class="card">
-        <div class="panel-head">
-          <div>
-            <h2>Vafor &amp; Danpas • Juri 4 (Dimas Pratama M)</h2>
-            <p>Kolom I • Klik <b>Tanpa Vafor (J4)</b> untuk mengisi 0 seluruh item J4 sekaligus penalti -100 di D57.</p>
-          </div>
-          <div class="panel-actions">
-            <span class="chip ok" id="sub-j4">Total: 0 / 500</span>
-            <button type="button" class="btn btn-outline-danger btn-sm" id="btnTanpaVafor-j4">Tanpa Vafor (J4)</button>
-            <button type="button" class="btn btn-green btn-sm" id="btnSave-j4">Simpan Tab J4</button>
-          </div>
+    <section id="panel-j4" class="rk-panel">
+      <div class="rk-subbar">
+        <div class="rk-subbar-left">
+          <span class="rk-form-title">FORM VAFOR &amp; DANPAS — JURI 4 (Dimas Pratama M)</span>
+          <span class="rk-pill-stat total" id="sub-j4">Total Juri 4: 0 / 500</span>
+          <span class="rk-pill-stat draft" id="state-j4">Belum disimpan</span>
         </div>
-        <div id="lock-j4" class="lock-banner hidden">
-          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
-          <button type="button" class="btn btn-outline btn-sm" data-unlock="j4">Ubah Nilai</button>
+        <div class="rk-subbar-right">
+          <button type="button" class="rk-btn rk-btn-vafor0" id="btnTanpaVafor-j4">Tanpa Vafor (J4)</button>
+          <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j4" data-unlock="j4">Ubah Nilai</button>
+          <button type="button" class="rk-btn rk-btn-save" id="btnSave-j4">Simpan Nilai Juri 4</button>
         </div>
-        <div class="section-bar">C. VARIASI (10 Kriteria • Max 200)</div>
-        <div id="list-j4-VARIASI" class="rubric-grid"></div>
-        <div class="section-bar">D. FORMASI (13 Kriteria • Max 250)</div>
-        <div id="list-j4-FORMASI" class="rubric-grid"></div>
-        <div class="section-bar">E. DANPAS VAFOR (5 Kriteria • Max 50)</div>
-        <div id="list-j4-DANPAS_VAFOR" class="rubric-grid"></div>
+      </div>
+      <div class="rk-table-wrap">
+        <table class="rk-table">
+          <thead>
+            <tr>
+              <th class="col-no">NO</th>
+              <th class="col-name">KRITERIA PENILAIAN</th>
+              <th class="col-zero">0</th>
+              <th class="col-k">K (KURANG)</th>
+              <th class="col-c">C (CUKUP)</th>
+              <th class="col-b">B (BAIK)</th>
+              <th class="col-sb">SB</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-j4"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- TAB KOSTUM & MAKEUP -->
-    <section id="panel-kostum" class="tab-panel">
-      <div class="card">
-        <div class="panel-head">
-          <div>
-            <h2>F. Kostum &amp; G. Make Up (Juri Tunggal)</h2>
-            <p>Kolom H • Kostum H44:H48 &amp; Make Up H51:H55.</p>
-          </div>
-          <div class="panel-actions">
-            <span class="chip ok" id="sub-kostum">Total: 0 / 100</span>
-            <button type="button" class="btn btn-green btn-sm" id="btnSave-kostum">Simpan Kostum &amp; Makeup</button>
-          </div>
+    <section id="panel-kostum" class="rk-panel">
+      <div class="rk-subbar">
+        <div class="rk-subbar-left">
+          <span class="rk-form-title">FORM KOSTUM &amp; MAKE UP (JURI TUNGGAL)</span>
+          <span class="rk-pill-stat total" id="sub-kostum">Total: 0 / 100</span>
+          <span class="rk-pill-stat draft" id="state-kostum">Belum disimpan</span>
         </div>
-        <div id="lock-kostum" class="lock-banner hidden">
-          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
-          <button type="button" class="btn btn-outline btn-sm" data-unlock="kostum">Ubah Nilai</button>
+        <div class="rk-subbar-right">
+          <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-kostum" data-unlock="kostum">Ubah Nilai</button>
+          <button type="button" class="rk-btn rk-btn-save" id="btnSave-kostum">Simpan Kostum &amp; Makeup</button>
         </div>
-        <div class="section-bar">F. KOSTUM (5 Kriteria • Max 50)</div>
-        <div id="list-kostum-KOSTUM" class="rubric-grid"></div>
-        <div class="section-bar">G. MAKE UP (5 Kriteria • Max 50)</div>
-        <div id="list-kostum-MAKEUP" class="rubric-grid"></div>
+      </div>
+      <div class="rk-table-wrap">
+        <table class="rk-table">
+          <thead>
+            <tr>
+              <th class="col-no">NO</th>
+              <th class="col-name">KRITERIA PENILAIAN</th>
+              <th class="col-zero">0</th>
+              <th class="col-k">K (KURANG)</th>
+              <th class="col-c">C (CUKUP)</th>
+              <th class="col-b">B (BAIK)</th>
+              <th class="col-sb">SB</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-kostum"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- TAB PENGURANGAN POIN -->
-    <section id="panel-pengurangan" class="tab-panel">
-      <div class="card">
-        <div class="panel-head">
-          <div>
-            <h2>Pengurangan Poin Peringkat &amp; Umum</h2>
-            <p>D43 (Waktu) dihitung otomatis dari G6 &amp; G7. Klik tombol angka untuk preset cepat.</p>
-          </div>
-          <div class="panel-actions">
-            <span class="chip danger" id="sub-pen-peringkat">Peringkat: 0</span>
-            <span class="chip danger" id="sub-pen-umum">Umum: 0</span>
-            <button type="button" class="btn btn-green btn-sm" id="btnSave-pengurangan">Simpan Pengurangan</button>
-          </div>
+    <section id="panel-pengurangan" class="rk-panel">
+      <div class="rk-subbar">
+        <div class="rk-subbar-left">
+          <span class="rk-form-title">FORM PENGURANGAN POIN</span>
+          <span class="rk-pill-stat total" id="sub-pen-peringkat">Peringkat: 0</span>
+          <span class="rk-pill-stat total" id="sub-pen-umum">Umum: 0</span>
+          <span class="rk-pill-stat draft" id="state-pengurangan">Belum disimpan</span>
         </div>
-        <div id="lock-pengurangan" class="lock-banner hidden">
-          <span>Tersimpan di Spreadsheet (terkunci agar aman dari salah klik).</span>
-          <button type="button" class="btn btn-outline btn-sm" data-unlock="pengurangan">Ubah Nilai</button>
+        <div class="rk-subbar-right">
+          <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-pengurangan" data-unlock="pengurangan">Ubah Nilai</button>
+          <button type="button" class="rk-btn rk-btn-save" id="btnSave-pengurangan">Simpan Pengurangan Poin</button>
         </div>
-        <div id="checkerNoteBanner" class="info-banner hidden"></div>
-        <div class="two-col">
+      </div>
+      <div class="rk-pen-wrap">
+        <div id="checkerNoteBanner" class="rk-note-banner hidden"></div>
+        <div class="rk-two-col">
           <div>
-            <div class="section-bar" style="margin-top:0">G. PENGURANGAN PERINGKAT (D41:D47)</div>
-            <div id="list-pen-PERINGKAT"></div>
+            <div class="rk-pen-sec-title">Pengurangan Juara Peringkat</div>
+            <div class="rk-pen-list" id="list-pen-PERINGKAT"></div>
           </div>
           <div>
-            <div class="section-bar" style="margin-top:0">H. PENGURANGAN UMUM (D50:D57)</div>
-            <div id="list-pen-UMUM"></div>
+            <div class="rk-pen-sec-title">Pengurangan Juara Umum</div>
+            <div class="rk-pen-list" id="list-pen-UMUM"></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- TAB REKAP NILAI -->
-    <section id="panel-rekap" class="tab-panel">
-      <div class="card">
-        <div class="panel-head">
-          <div>
-            <h2>Rekap Nilai &amp; Cetak Lembar Penilaian</h2>
-            <p>Ringkasan real-time sebelum &amp; sesudah disimpan ke Spreadsheet. PDF default F4 (Folio).</p>
+    <section id="panel-rekap" class="rk-panel">
+      <div class="rk-rekap-wrap">
+        <div class="rk-kpi-grid">
+          <div class="rk-kpi-card">
+            <span>TOTAL PBB (2 JURI)</span>
+            <strong id="kpiPbb">0</strong>
           </div>
-          <div class="panel-actions">
-            <button type="button" id="btnPrintPdfRekap" class="btn btn-primary btn-sm">Cetak PDF F4</button>
-            <button type="button" id="btnSaveAllRekap" class="btn btn-green btn-sm">Simpan Semua Tab</button>
+          <div class="rk-kpi-card">
+            <span>TOTAL DANPAS PBB (2 JURI)</span>
+            <strong id="kpiDanpasPbb">0</strong>
+          </div>
+          <div class="rk-kpi-card accent">
+            <span>NILAI JUARA PERINGKAT</span>
+            <strong id="kpiPeringkat">0</strong>
+          </div>
+          <div class="rk-kpi-card accent-dark">
+            <span>NILAI JUARA UMUM</span>
+            <strong id="kpiUmum">0</strong>
           </div>
         </div>
-        <table class="summary-table">
-          <thead>
-            <tr>
-              <th>Kategori / Juri</th>
-              <th style="text-align:right">Poin</th>
-            </tr>
-          </thead>
-          <tbody id="rekapSummaryBody"></tbody>
-        </table>
-        <div class="section-bar">Status Penyimpanan Per Form</div>
-        <div id="rekapStatusGrid" class="status-grid"></div>
+
+        <div class="rk-summary-card">
+          <div class="rk-summary-head">
+            <span id="rekapHeadTitle">RINCIAN PEROLEHAN NILAI</span>
+            <span id="rekapHeadTime">Waktu Tampil: 0:00</span>
+          </div>
+          <table class="rk-summary-table">
+            <tbody id="rekapSummaryBody"></tbody>
+          </table>
+        </div>
+
+        <div class="rk-form-status-strip" id="rekapStatusGrid"></div>
+
+        <div class="rk-rekap-actions">
+          <button type="button" id="btnPrintPdfRekap" class="rk-btn rk-btn-accent">Cetak PDF F4</button>
+          <button type="button" id="btnSaveAllRekap" class="rk-btn rk-btn-save">Simpan Semua Form (6 Tab)</button>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="bottom-bar">
-    <div class="bottom-inner">
-      <div class="footer-stats">
-        <span>Peringkat: <strong id="footerPeringkat">0</strong></span>
-        <span>|</span>
-        <span>Sementara Umum: <strong id="footerUmum">0</strong></span>
+  <!-- STICKY FOOTER SPESIFIK SESUAI TAB AKTIF (TIDAK AMBIGU) -->
+  <footer class="rk-footer">
+    <div class="rk-footer-inner">
+      <div class="rk-foot-left">
+        <div class="rk-prog-track" id="footerProgTrack">
+          <div class="rk-prog-fill" id="footerProgFill"></div>
+        </div>
+        <span class="rk-foot-msg" id="footerStatusText">Memuat...</span>
+        <span class="rk-foot-tip" id="footerTip">Ketik angka + Enter pindah cepat • ←/→ ubah nilai • Ctrl+S simpan</span>
       </div>
-      <div class="panel-actions">
-        <button type="button" id="btnSaveAllFooter" class="btn btn-green">Simpan Semua Nilai</button>
+      <div class="rk-foot-right">
+        <button type="button" id="footerBtnSave" class="rk-btn rk-btn-save">Simpan Nilai Juri 1</button>
+        <button type="button" id="footerBtnUnlock" class="rk-btn rk-btn-edit-solid hidden">Ubah Nilai</button>
+        <button type="button" id="footerBtnPdf" class="rk-btn rk-btn-accent hidden">Cetak PDF F4</button>
+        <button type="button" id="footerBtnSaveAll" class="rk-btn rk-btn-save hidden">Simpan Semua Form</button>
       </div>
     </div>
   </footer>
