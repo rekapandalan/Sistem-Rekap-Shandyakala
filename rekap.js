@@ -15,7 +15,7 @@
       saveLabel: 'Simpan Nilai Juri 1',
       colHeader: 'ABA-ABA / MATERI PENILAIAN',
       split: [2, 3, 3, 1],
-      noPct: 4, namePct: 26, scorePct: 7, // 4 + 26 + (10 * 7) = 100%
+      noPct: 4, namePct: 26, scorePct: 7,
       max: 950,
       totalItems: 27,
       sections: [
@@ -41,7 +41,7 @@
       saveLabel: 'Simpan Nilai Juri 3',
       colHeader: 'KRITERIA PENILAIAN',
       split: [2, 2, 2, 1],
-      noPct: 4, namePct: 32, scorePct: 8, // 4 + 32 + (8 * 8) = 100%
+      noPct: 4, namePct: 32, scorePct: 8,
       max: 500,
       totalItems: 28,
       sections: [
@@ -69,7 +69,7 @@
       saveLabel: 'Simpan Kostum & Makeup',
       colHeader: 'KRITERIA PENILAIAN',
       split: [1, 1, 2, 1],
-      noPct: 4, namePct: 42, scorePct: 9, // 4 + 42 + (6 * 9) = 100%
+      noPct: 4, namePct: 42, scorePct: 9,
       max: 100,
       totalItems: 10,
       sections: [
@@ -91,12 +91,15 @@
     waktuPbb: '0:00',
     waktuVafor: '0:00',
     scores: createEmptyScores(),
+    savedScores: createEmptyScores(),
     penalties: createEmptyPenalties(),
+    savedPenalties: createEmptyPenalties(),
     checkerLog: null,
     lockedTabs: {},
+    savedFlags: {},
     dirtyTabs: new Set(),
-    missingKeys: {},   // tabKey -> Set('ASPEK:idx')
-    cursorByTab: {},   // tabKey -> { rowPos, colIdx }
+    missingKeys: {},
+    cursorByTab: {},
     cache: new Map(),
     keyBuf: ''
   };
@@ -381,20 +384,25 @@
   function syncScoreTabHeader(tabKey) {
     const locked = Boolean(state.lockedTabs[tabKey]);
     const dirty = state.dirtyTabs.has(tabKey);
+    const hasSaved = Boolean(state.savedFlags[tabKey]);
     const { filled, total } = getTabFilledCount(tabKey);
     const missing = total - filled;
     const complete = missing === 0;
 
     const btnSave = document.getElementById(`btnSave-${tabKey}`);
+    const btnReset = document.getElementById(`btnReset-${tabKey}`);
     const btnUnlock = document.getElementById(`btnUnlock-${tabKey}`);
     const btnTv = document.getElementById(`btnTanpaVafor-${tabKey}`);
     const stPill = document.getElementById(`state-${tabKey}`);
     const progFill = document.getElementById(`prog-fill-${tabKey}`);
-    const progText = document.getElementById(`prog-text-${tabKey}`);
 
     if (btnSave) {
       btnSave.classList.toggle('hidden', locked);
       btnSave.classList.toggle('is-incomplete', !complete);
+    }
+    if (btnReset) {
+      btnReset.classList.toggle('hidden', locked);
+      btnReset.disabled = !dirty && (hasSaved || filled === 0);
     }
     if (btnUnlock) btnUnlock.classList.toggle('hidden', !locked);
     if (btnTv) btnTv.disabled = locked;
@@ -415,12 +423,6 @@
     if (progFill) {
       progFill.style.width = `${total > 0 ? Math.round((filled / total) * 100) : 0}%`;
       progFill.classList.toggle('draft', !locked || dirty || !complete);
-    }
-
-    if (progText) {
-      progText.textContent = locked && !dirty
-        ? `Tersimpan (${filled} / ${total} item) — Klik "Ubah Nilai" untuk mengedit`
-        : `${TAB_META[tabKey].short}: Terisi ${filled} / ${total} item${missing > 0 ? ` • Kurang ${missing} baris` : (dirty ? ' • Siap disimpan' : ' • Lengkap')}`;
     }
   }
 
@@ -445,19 +447,24 @@
   function renderPenalties() {
     const locked = Boolean(state.lockedTabs.pengurangan);
     const dirty = state.dirtyTabs.has('pengurangan');
-    document.getElementById('btnSave-pengurangan').classList.toggle('hidden', locked);
-    document.getElementById('btnUnlock-pengurangan').classList.toggle('hidden', !locked);
+    const btnSave = document.getElementById('btnSave-pengurangan');
+    const btnReset = document.getElementById('btnReset-pengurangan');
+    const btnUnlock = document.getElementById('btnUnlock-pengurangan');
+
+    if (btnSave) btnSave.classList.toggle('hidden', locked);
+    if (btnReset) {
+      btnReset.classList.toggle('hidden', locked);
+      btnReset.disabled = !dirty;
+    }
+    if (btnUnlock) btnUnlock.classList.toggle('hidden', !locked);
 
     const stPill = document.getElementById('state-pengurangan');
-    const progText = document.getElementById('prog-text-pengurangan');
     if (locked && !dirty) {
       stPill.textContent = 'Tersimpan';
       stPill.className = 'rk-pill-stat saved';
-      if (progText) progText.textContent = 'Pengurangan Poin tersimpan — Klik "Ubah Nilai" untuk mengedit';
     } else {
       stPill.textContent = dirty ? 'Belum disimpan' : 'Draft';
       stPill.className = 'rk-pill-stat draft';
-      if (progText) progText.textContent = 'Pengurangan waktu terhitung otomatis dari Timer PBB + Timer Vafor';
     }
 
     const noteBanner = document.getElementById('checkerNoteBanner');
@@ -525,7 +532,6 @@
     bRekap.textContent = `${savedCount}/6`;
     bRekap.classList.toggle('saved', savedCount === 6);
 
-    // Card ke-3 di Tab Rekap Nilai
     const rekapLbl = document.getElementById('rekapProgLabel');
     const rekapFill = document.getElementById('rekapProgFill');
     if (rekapLbl) {
@@ -592,6 +598,12 @@
     bPen.textContent = penSaved ? '✓' : String(penPer + penUm);
     bPen.classList.toggle('saved', penSaved);
 
+    const btnResetPen = document.getElementById('btnReset-pengurangan');
+    if (btnResetPen) {
+      btnResetPen.classList.toggle('hidden', Boolean(state.lockedTabs.pengurangan));
+      btnResetPen.disabled = !state.dirtyTabs.has('pengurangan');
+    }
+
     document.getElementById('sub-j1').textContent = `Total Juri 1: ${j1} / 950`;
     document.getElementById('sub-j2').textContent = `Total Juri 2: ${j2} / 950`;
     document.getElementById('sub-j3').textContent = `Total Juri 3: ${j3} / 500`;
@@ -600,7 +612,6 @@
     document.getElementById('sub-pen-peringkat').textContent = `Peringkat: ${penPer}`;
     document.getElementById('sub-pen-umum').textContent = `Umum: ${penUm}`;
 
-    // Tab Rekap Nilai (3 Card: Peringkat, Umum, Progres & Aksi)
     document.getElementById('kpiPeringkat').textContent = String(totalPeringkat);
     document.getElementById('kpiUmum').textContent = String(totalUmum);
 
@@ -647,6 +658,57 @@
     updateTimerUI();
   }
 
+  /* ==================== RESET NILAI BELUM TERSIMPAN ==================== */
+  function handleResetTab(tabKey) {
+    if (!ALL_FORM_KEYS.includes(tabKey) || state.lockedTabs[tabKey]) return;
+    const label = TAB_META[tabKey].short;
+    const hasSaved = Boolean(state.savedFlags[tabKey]);
+
+    if (tabKey === 'pengurangan') {
+      if (!state.dirtyTabs.has('pengurangan')) return;
+      const msg = hasSaved
+        ? `Batalkan perubahan pengurangan yang belum disimpan dan kembalikan ke data tersimpan terakhir?`
+        : `Hapus semua pengurangan yang belum disimpan?`;
+      if (!confirm(msg)) return;
+      state.penalties = hasSaved ? cloneData(state.savedPenalties) : createEmptyPenalties();
+      state.dirtyTabs.delete('pengurangan');
+      if (hasSaved) state.lockedTabs.pengurangan = true;
+      renderPenalties();
+      recalcAndRenderSummary();
+      C.showToast(hasSaved ? 'Pengurangan dikembalikan ke data tersimpan.' : 'Semua isian pengurangan yang belum disimpan telah direset.');
+      return;
+    }
+
+    const { filled } = getTabFilledCount(tabKey);
+    if (!state.dirtyTabs.has(tabKey) && (hasSaved || filled === 0)) return;
+
+    const msg = hasSaved
+      ? `Batalkan perubahan yang belum disimpan di ${label} dan kembalikan ke data tersimpan terakhir?`
+      : `Hapus semua nilai yang belum disimpan di ${label}? Seluruh baris akan kembali kosong (data di Spreadsheet tidak berubah).`;
+    if (!confirm(msg)) return;
+
+    if (hasSaved) {
+      state.scores[tabKey] = cloneData(state.savedScores[tabKey]);
+      state.lockedTabs[tabKey] = true;
+    } else {
+      TAB_META[tabKey].sections.forEach(s => {
+        state.scores[tabKey][s.key] = state.scores[tabKey][s.key].map(() => null);
+      });
+      state.cursorByTab[tabKey] = { rowPos: 0, colIdx: getDefaultColIdx(tabKey) };
+    }
+
+    state.dirtyTabs.delete(tabKey);
+    state.missingKeys[tabKey] = new Set();
+    setKeyBuf('');
+    renderScoreTab(tabKey);
+    if (!hasSaved) applyCursorDOM(tabKey, true);
+    recalcAndRenderSummary();
+    C.showToast(hasSaved
+      ? `${label} dikembalikan ke data tersimpan terakhir.`
+      : `Semua nilai belum disimpan di ${label} telah dihapus.`
+    );
+  }
+
   /* ==================== VALIDATION: SEMUA BARIS WAJIB DIISI ==================== */
   function flagAndFocusMissing(tabKey, missingList) {
     state.missingKeys[tabKey] = new Set(missingList.map(m => `${m.aspek}:${m.idx}`));
@@ -687,13 +749,19 @@
   }
 
   function applySnapshot(res) {
+    const loadedScores = cloneData(res.scores || createEmptyScores());
+    const loadedPenalties = cloneData(res.penalties || createEmptyPenalties());
+
     state.currentNo = Number(res.noUrut);
     state.waktuPbb = res.waktu1 || '0:00';
     state.waktuVafor = res.waktu2 || '0:00';
-    state.scores = cloneData(res.scores || createEmptyScores());
-    state.penalties = cloneData(res.penalties || createEmptyPenalties());
+    state.scores = cloneData(loadedScores);
+    state.savedScores = cloneData(loadedScores);
+    state.penalties = cloneData(loadedPenalties);
+    state.savedPenalties = cloneData(loadedPenalties);
     state.checkerLog = res.checkerLog || null;
     state.lockedTabs = detectLockedFromSnapshot(res);
+    state.savedFlags = Object.assign({}, state.lockedTabs);
     state.dirtyTabs.clear();
     state.missingKeys = {};
     state.cursorByTab = {};
@@ -710,8 +778,8 @@
       noUrut: state.currentNo,
       waktu1: state.waktuPbb,
       waktu2: state.waktuVafor,
-      scores: cloneData(state.scores),
-      penalties: cloneData(state.penalties),
+      scores: cloneData(state.savedScores),
+      penalties: cloneData(state.savedPenalties),
       checkerLog: state.checkerLog
     });
   }
@@ -840,12 +908,20 @@
         markTanpaVafor: markTanpaVafor
       });
       state.lockedTabs[tabKey] = true;
+      state.savedFlags[tabKey] = true;
+      if (tabKey === 'pengurangan') {
+        state.savedPenalties = cloneData(state.penalties);
+      } else {
+        state.savedScores[tabKey] = cloneData(state.scores[tabKey]);
+      }
       state.dirtyTabs.delete(tabKey);
       state.missingKeys[tabKey] = new Set();
       setKeyBuf('');
       if (markTanpaVafor) {
         state.penalties.UMUM.u8 = -100;
+        state.savedPenalties.UMUM.u8 = -100;
         state.lockedTabs.pengurangan = true;
+        state.savedFlags.pengurangan = true;
         state.dirtyTabs.delete('pengurangan');
         renderPenalties();
       }
@@ -922,10 +998,15 @@
           penalties: state.penalties
         }
       });
+      state.savedScores = cloneData(state.scores);
+      state.savedPenalties = cloneData(state.penalties);
       state.dirtyTabs.clear();
       state.missingKeys = {};
       setKeyBuf('');
-      ALL_FORM_KEYS.forEach(k => { state.lockedTabs[k] = true; });
+      ALL_FORM_KEYS.forEach(k => {
+        state.lockedTabs[k] = true;
+        state.savedFlags[k] = true;
+      });
       renderAllTabs();
       syncCurrentToCache();
       C.showToast(`Seluruh 6 form nilai No. Urut ${state.currentNo} berhasil disimpan.`);
@@ -1082,6 +1163,9 @@
 
       const ulk = e.target.closest('[data-unlock]');
       if (ulk) { unlockTab(ulk.dataset.unlock); return; }
+
+      const rst = e.target.closest('[data-reset]');
+      if (rst) { handleResetTab(rst.dataset.reset); return; }
 
       const cap = e.target.closest('.rk-cap');
       if (cap) {
