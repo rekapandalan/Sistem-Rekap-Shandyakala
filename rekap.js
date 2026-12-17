@@ -14,7 +14,7 @@
       short: 'Juri 1',
       saveLabel: 'Simpan Nilai Juri 1',
       colHeader: 'ABA-ABA / MATERI PENILAIAN',
-      split: [2, 3, 3, 1],
+      split: [3, 3, 2, 1],
       noPct: 4, namePct: 26, scorePct: 7,
       max: 950,
       totalItems: 27,
@@ -27,7 +27,7 @@
       short: 'Juri 2',
       saveLabel: 'Simpan Nilai Juri 2',
       colHeader: 'ABA-ABA / MATERI PENILAIAN',
-      split: [2, 3, 3, 1],
+      split: [3, 3, 2, 1],
       noPct: 4, namePct: 26, scorePct: 7,
       max: 950,
       totalItems: 27,
@@ -40,7 +40,7 @@
       short: 'Juri 3',
       saveLabel: 'Simpan Nilai Juri 3',
       colHeader: 'KRITERIA PENILAIAN',
-      split: [2, 2, 2, 1],
+      split: [1, 3, 2, 1],
       noPct: 4, namePct: 32, scorePct: 8,
       max: 500,
       totalItems: 28,
@@ -54,7 +54,7 @@
       short: 'Juri 4',
       saveLabel: 'Simpan Nilai Juri 4',
       colHeader: 'KRITERIA PENILAIAN',
-      split: [2, 2, 2, 1],
+      split: [1, 3, 2, 1],
       noPct: 4, namePct: 32, scorePct: 8,
       max: 500,
       totalItems: 28,
@@ -68,7 +68,7 @@
       short: 'Kostum & Makeup',
       saveLabel: 'Simpan Kostum & Makeup',
       colHeader: 'KRITERIA PENILAIAN',
-      split: [1, 1, 2, 1],
+      split: [1, 3, 1, 0],
       noPct: 4, namePct: 42, scorePct: 9,
       max: 100,
       totalItems: 10,
@@ -304,25 +304,32 @@
     }
     colEl.innerHTML = colHtml;
 
+    const thK = cK > 0 ? `<th class="col-k" colspan="${cK}">K (KURANG)</th>` : '';
+    const thC = cC > 0 ? `<th class="col-c" colspan="${cC}">C (CUKUP)</th>` : '';
+    const thB = cB > 0 ? `<th class="col-b" colspan="${cB}">B (BAIK)</th>` : '';
+    const thSB = cSB > 0 ? `<th class="col-sb" colspan="${cSB}">SB</th>` : '';
+
     theadEl.innerHTML = `
       <tr>
         <th class="col-no">NO</th>
         <th class="col-name">${meta.colHeader}</th>
         <th class="col-zero">0</th>
-        <th class="col-k" colspan="${cK}">K (KURANG)</th>
-        <th class="col-c" colspan="${cC}">C (CUKUP)</th>
-        <th class="col-b" colspan="${cB}">B (BAIK)</th>
-        <th class="col-sb" colspan="${cSB}">SB</th>
+        ${thK}
+        ${thC}
+        ${thB}
+        ${thSB}
       </tr>
     `;
   }
 
   function getCategoryCellClass(colIdx, split) {
     if (colIdx === 0) return 'cell-zero';
-    const [cK, cC, cB] = split;
+    const [cK, cC, cB, cSB] = split;
     if (colIdx <= cK) return colIdx === cK ? 'cell-k cat-k-end' : 'cell-k';
     if (colIdx <= cK + cC) return colIdx === cK + cC ? 'cell-c cat-c-end' : 'cell-c';
-    if (colIdx <= cK + cC + cB) return colIdx === cK + cC + cB ? 'cell-b cat-b-end' : 'cell-b';
+    if (colIdx <= cK + cC + cB) {
+      return colIdx === cK + cC + cB && cSB > 0 ? 'cell-b cat-b-end' : 'cell-b';
+    }
     return 'cell-sb';
   }
 
