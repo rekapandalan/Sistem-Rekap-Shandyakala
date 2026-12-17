@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operator Timer — LPBB Sandhyakala 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .timer-shell { max-width: 780px; margin: 0 auto; padding: 14px 16px 32px; }
+    .timer-hero { display: flex; flex-direction: column; gap: 12px; }
+    .parity-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .parity-pill {
+      padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border-strong);
+      background: #fff; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .parity-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .slot-switcher { display: flex; gap: 8px; margin-bottom: 12px; }
+    .slot-btn {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1.5px solid var(--border-strong);
+      background: #fff; font-family: inherit; font-weight: 800; font-size: 12.5px; cursor: pointer;
+      color: var(--muted);
+    }
+    .slot-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sw-tenths { font-size: 0.48em; opacity: 0.65; margin-left: 2px; }
+    .sw-display.warn { color: var(--amber); }
+    .sw-limit-bar {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; margin-top: 4px;
+      background: var(--subtle); border: 1px solid var(--border-strong); color: var(--muted);
+    }
+    .sw-limit-bar.warn { background: var(--amber-soft); border-color: #fde68a; color: var(--amber); }
+    .sw-limit-bar.overtime { background: var(--rose-soft); border-color: #fecdd3; color: var(--rose); }
+    .sw-save-wrap { margin-top: 16px; }
+    .sw-save-wrap .btn { width: 100%; padding: 14px; font-size: 15px; }
+    .wake-note { margin-top: 10px; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .manual-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    .manual-input {
+      width: 120px; height: 42px; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 800;
+      border: 1.5px solid var(--border-strong); border-radius: 10px;
+    }
+    .manual-input:focus { outline: none; border-color: var(--accent); }
+    .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat-box small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .history-item {
+      display: flex; justify-content: space-between; gap: 8px; align-items: center;
+      padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-time { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: var(--accent); }
+    @media (max-width: 560px) {
+      .stat-grid-3 { grid-template-columns: 1fr 1fr; }
+      .stat-grid-3 .stat-total-card { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body class="theme-timer" style="padding-bottom: 24px;">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="top-mark">TM</div>
+        <div>
+          <div class="topbar-title">OPERATOR TIMER • SANDHYAKALA 2026</div>
+          <div class="topbar-sub" id="timerRoleSub">Memuat sesi...</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="role-pill" id="operatorBadge">-</span>
+        <button type="button" id="btnLogout" class="btn btn-top btn-sm">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="timer-shell">
+    <!-- PILIH PESERTA -->
+    <section class="card timer-hero">
+      <div class="hero-identity">
+        <div class="hero-no" id="heroNo">-</div>
+        <div>
+          <div class="hero-school" id="heroSchool">Memuat peserta...</div>
+          <div class="hero-meta">
+            <span class="chip" id="heroTingkatChip">SMP/MTs</span>
+            <span class="chip warn" id="heroSlotStatus">Belum Diisi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="parity-row">
+        <select id="selectTingkat" class="field-select" style="width:136px">
+          <option value="SMP/MTs">SMP/MTs</option>
+          <option value="SMA/SMK/MA">SMA/SMK/MA</option>
+        </select>
+        <div class="parity-row" id="parityGroup">
+          <button type="button" class="parity-pill active" data-parity="all">Semua</button>
+          <button type="button" class="parity-pill" data-parity="odd">Ganjil</button>
+          <button type="button" class="parity-pill" data-parity="even">Genap</button>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <select id="selectPeserta" class="field-select peserta-select"></select>
+        <button type="button" id="btnReloadPeserta" class="btn btn-outline btn-icon" title="Muat ulang dari Spreadsheet">&#8635;</button>
+      </div>
+      <div class="nav-row">
+        <button type="button" id="btnPrevPeserta" class="btn btn-outline btn-sm" style="flex:1">&larr; Sebelumnya</button>
+        <button type="button" id="btnNextPeserta" class="btn btn-outline btn-sm" style="flex:1">Berikutnya &rarr;</button>
+      </div>
+    </section>
+
+    <!-- SWITCH SLOT (HANYA TAMPIL JIKA AKUN TIMER UMUM) -->
+    <div id="slotSwitcher" class="slot-switcher hidden">
+      <button type="button" id="btnSlot1" class="slot-btn active">Timer 1 • PBB (G6)</button>
+      <button type="button" id="btnSlot2" class="slot-btn">Timer 2 • Vafor (G7)</button>
+    </div>
+
+    <!-- STOPWATCH UTAMA -->
+    <section class="card stopwatch-card">
+      <div class="section-bar" style="margin-top:0; text-align:center;" id="swTitle">TIMER 1 — PBB (SEL G6)</div>
+      <div class="sw-display" id="swDisplay">0:00<span class="sw-tenths" id="swTenths">.0</span></div>
+      <div class="sw-limit-bar" id="swLimitInfo">Estimasi Akumulasi: 0:00 / Batas 9:00</div>
+
+      <div class="sw-actions">
+        <button type="button" id="btnSwStart" class="btn btn-green">Mulai</button>
+        <button type="button" id="btnSwPause" class="btn btn-outline hidden">Jeda</button>
+        <button type="button" id="btnSwReset" class="btn btn-outline-danger">Reset</button>
+      </div>
+
+      <div class="sw-save-wrap">
+        <button type="button" id="btnSaveStopwatch" class="btn btn-primary" disabled>
+          Simpan Waktu Stopwatch ke G6
+        </button>
+      </div>
+      <div class="wake-note" id="wakeLockStatus">Tip: Tekan Spasi di keyboard/laptop untuk Mulai/Jeda.</div>
+    </section>
+
+    <!-- STATUS SPREADSHEET (TIMER 1, TIMER 2, TOTAL) -->
+    <section class="card">
+      <div class="panel-head" style="margin-bottom:4px; padding-bottom:8px;">
+        <h2>Status Waktu di Spreadsheet</h2>
+        <span class="chip" id="sheetStatusText">Batas Max 9:00</span>
+      </div>
+      <div class="stat-grid-3">
+        <div class="stat-box" id="statT1Box">
+          <span>TIMER 1 • PBB (G6)</span>
+          <strong id="statT1Val">0:00</strong>
+          <small id="statT1State">Belum diisi</small>
+        </div>
+        <div class="stat-box" id="statT2Box">
+          <span>TIMER 2 • VAFOR (G7)</span>
+          <strong id="statT2Val">0:00</strong>
+          <small id="statT2State">Belum diisi</small>
+        </div>
+        <div class="stat-box stat-total-card" id="statTotalBox">
+          <span>TOTAL AKUMULASI (H6)</span>
+          <strong id="statTotalVal">0:00</strong>
+          <small id="statPenaltyVal">Penalti D43: 0</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- INPUT MANUAL CADANGAN -->
+    <section class="card">
+      <h2 style="font-size:13.5px; font-weight:800;">Input Manual Cadangan (Koreksi Cepat)</h2>
+      <p style="font-size:12px; color:var(--muted); margin-top:2px;">
+        Gunakan format <b>m:ss</b> (contoh: <b>4:35</b>). Detik 60 ke atas otomatis ditolak.
+      </p>
+      <div class="manual-row">
+        <input type="text" id="inputManualTime" class="manual-input" placeholder="0:00" maxlength="5" inputmode="numeric" />
+        <button type="button" id="btnSaveManual" class="btn btn-primary" style="flex:1; height:42px;">Simpan Waktu Manual</button>
+      </div>
+    </section>
+
+    <!-- RIWAYAT PENGIRIMAN LOKAL -->
+    <section class="card">
+      <div class="panel-head" style="margin-bottom:6px; padding-bottom:8px;">
+        <h2 style="font-size:13.5px;">Riwayat Pengiriman Terakhir</h2>
+        <button type="button" id="btnClearHistory" class="btn btn-outline btn-sm">Bersihkan</button>
+      </div>
+      <div id="historyList">
+        <div style="font-size:12px; color:var(--muted); padding:6px 0;">Belum ada pengiriman waktu pada perangkat ini.</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loadingText">Memuat...</div>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/timer.js"></script>
+</body>
+</html>
