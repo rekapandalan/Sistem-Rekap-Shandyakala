@@ -43,8 +43,8 @@
       --rose: #e11d48;
       --rose-soft: #fff1f2;
 
-      /* Tinggi default bar freeze sebelum diukur ulang ResizeObserver di rekap.js */
-      --subbar-h: 76px;
+      /* Tinggi default 1 baris bar freeze sebelum diukur ulang ResizeObserver di rekap.js */
+      --subbar-h: 52px;
     }
 
     body.theme-genap {
@@ -80,7 +80,7 @@
 
     .hidden { display: none !important; }
 
-    /* ==================== HEADER TUNGGAL SUPER PADAT (GAMBAR 6, 7, 10, 11) ==================== */
+    /* ==================== HEADER TUNGGAL SUPER PADAT ==================== */
     .rk-header {
       background: linear-gradient(180deg, var(--hdr-bg) 0%, #161012 100%);
       color: #ffffff;
@@ -106,7 +106,6 @@
       flex-wrap: wrap;
     }
 
-    /* Kiri: Nomor urut berpendar + Judul aplikasi + Nama Sekolah + Status */
     .rk-identity {
       display: flex;
       align-items: center;
@@ -162,9 +161,7 @@
       text-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
     }
 
-    .rk-identity-info {
-      min-width: 0;
-    }
+    .rk-identity-info { min-width: 0; }
 
     .rk-brand-inline {
       display: flex;
@@ -215,7 +212,6 @@
     .rk-status-line strong { color: #6ee7b7; }
     .rk-status-line strong.warn { color: #fcd34d; }
 
-    /* Tengah: Timer inline */
     .rk-timer-box {
       background: var(--hdr-surface);
       border: 1px solid var(--hdr-border);
@@ -314,7 +310,6 @@
 
     .rk-timer-save:hover { background: var(--accent-hover); }
 
-    /* Kanan: Switcher SMP/SMA + GANJIL + Keluar dikelompokkan dengan dropdown & navigasi peserta */
     .rk-nav-cluster {
       display: flex;
       flex-direction: column;
@@ -433,7 +428,6 @@
     .rk-nav-btn.next { background: var(--accent); color: #ffffff; }
     .rk-nav-btn.next:hover { background: var(--accent-hover); }
 
-    /* Baris TabStrip menempel ke konten */
     .rk-tabs {
       display: flex;
       align-items: stretch;
@@ -490,7 +484,7 @@
     .rk-tab-btn.active .rk-tab-badge { background: #e2e8f0; color: #0f172a; }
     .rk-tab-badge.saved { background: #86efac !important; color: #065f46 !important; }
 
-    /* ==================== WORKSPACE & FROZEN SUBBAR (GAMBAR 3 + 4) ==================== */
+    /* ==================== WORKSPACE & FROZEN SUBBAR 1 BARIS ==================== */
     .rk-workspace {
       max-width: 1440px;
       margin: 0 auto;
@@ -516,9 +510,9 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 9px 16px 7px;
+      padding: 9px 16px;
       background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid #94a3b8;
     }
 
     .rk-subbar-left,
@@ -565,28 +559,9 @@
       color: #92400e;
     }
 
-    /* Bar progress bar pindahan dari footer (Gambar 3 -> Gambar 4) */
-    .rk-prog-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 5px 16px 6px;
-      background: #f8fafc;
-      border-bottom: 1px solid #94a3b8;
-    }
-
-    .rk-prog-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-
+    /* Progress bar inline satu baris di samping pill Tersimpan */
     .rk-prog-track {
-      width: 140px;
+      width: 118px;
       height: 8px;
       border-radius: 999px;
       background: #e2e8f0;
@@ -604,20 +579,6 @@
 
     .rk-prog-fill.draft { background: var(--accent); }
 
-    .rk-prog-text {
-      font-size: 12px;
-      font-weight: 800;
-      color: #0f172a;
-      white-space: nowrap;
-    }
-
-    .rk-prog-tip {
-      font-size: 11px;
-      font-weight: 600;
-      color: #64748b;
-      white-space: nowrap;
-    }
-
     .rk-keybuf-pill {
       display: inline-flex;
       align-items: center;
@@ -628,6 +589,7 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .rk-btn {
@@ -643,16 +605,29 @@
       padding: 7.5px 15px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.14s ease, transform 0.08s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
     }
 
     .rk-btn:active:not(:disabled) { transform: scale(0.98); }
-    .rk-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .rk-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .rk-btn-save { background: var(--green); color: #ffffff; }
     .rk-btn-save:hover:not(:disabled) { background: var(--green-dark); }
     .rk-btn-save.is-incomplete { background: #64748b; color: #ffffff; }
     .rk-btn-save.is-incomplete:hover:not(:disabled) { background: #475569; }
+
+    /* Tombol Reset di samping Simpan Nilai */
+    .rk-btn-reset {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #475569;
+    }
+
+    .rk-btn-reset:hover:not(:disabled) {
+      background: #fff1f2;
+      border-color: #fb7185;
+      color: #be123c;
+    }
 
     .rk-btn-edit {
       background: #fef3c7;
@@ -673,13 +648,12 @@
     .rk-btn-accent { background: var(--accent); color: #ffffff; }
     .rk-btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
 
-    /* ==================== FULL-GRID TABLE — WARNA GAMBAR 1 & BATAS TEGAS (GAMBAR 5) ==================== */
+    /* ==================== FULL-GRID TABLE — WARNA & BATAS TEGAS ==================== */
     .rk-table-wrap {
       width: 100%;
       overflow: visible;
     }
 
-    /* Gunakan border-collapse: separate agar border sticky <th> tidak hilang saat scroll */
     .rk-table {
       width: 100%;
       border-collapse: separate;
@@ -707,7 +681,6 @@
       white-space: nowrap;
     }
 
-    /* Warna header sesuai pedoman Gambar 1 */
     .rk-table thead th.col-no   { background: #e8eef4; }
     .rk-table thead th.col-name {
       text-align: left;
@@ -806,7 +779,6 @@
       vertical-align: middle;
     }
 
-    /* Warna sel & variabel sorotan per kategori (pedoman Gambar 1) */
     .rk-table td.cell-zero {
       background: #e8eef5;
       text-align: center;
@@ -853,12 +825,10 @@
       --cat-td-cur: #b5cff9;
     }
 
-    /* Pembatas vertikal tegas antar kategori di body (di-attach rekap.js ke sel terakhir tiap grup) */
     .rk-table tbody td.cat-k-end { border-right: 2.5px solid #991b1b; }
     .rk-table tbody td.cat-c-end { border-right: 2.5px solid #92400e; }
     .rk-table tbody td.cat-b-end { border-right: 2.5px solid #166534; }
 
-    /* Baris aktif kursor keyboard */
     .rk-table tbody tr.rk-row.is-cursor-row td.cell-name {
       background: var(--accent-soft);
       box-shadow: inset 4px 0 0 var(--accent);
@@ -868,14 +838,12 @@
       background: var(--accent-soft);
     }
 
-    /* Sel yang sedang disorot kursor keyboard — warna mengikuti kategorinya */
     .rk-table tbody td.td-cursor {
       background: var(--cat-td-cur) !important;
       box-shadow: inset 0 0 0 2.5px var(--cat-strong);
       z-index: 2;
     }
 
-    /* Baris kosong yang gagal disimpan */
     .rk-table tbody tr.rk-row.is-missing td.cell-name {
       background: #fff1f2 !important;
       box-shadow: inset 4px 0 0 #e11d48 !important;
@@ -886,7 +854,6 @@
       color: #be123c !important;
     }
 
-    /* Tombol kapsul lebar — sorotan warna kategori & FIX tulisan aktif tidak pernah putih hilang */
     .rk-cap {
       display: flex;
       align-items: center;
@@ -909,7 +876,6 @@
       transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
     }
 
-    /* Hover & kursor keyboard KHUSUS tombol BELUM aktif -> sorotan mengikuti warna kategori */
     .rk-cap:not(.active):hover:not(:disabled) {
       background: var(--cat-cap-hover);
       border-color: var(--cat-strong);
@@ -928,7 +894,6 @@
       z-index: 3;
     }
 
-    /* Nilai yang SUDAH dipilih — tetap solid tajam, teks putih tidak akan pernah hilang */
     .rk-cap.active {
       background: var(--accent);
       border-color: var(--accent-dark);
@@ -942,7 +907,6 @@
       color: #ffffff;
     }
 
-    /* Hover / fokus / kursor tepat di atas tombol yang SUDAH dipilih */
     .rk-cap.active:hover:not(:disabled),
     .rk-cap.active:focus-visible,
     .rk-cap.active.is-cursor {
@@ -1073,7 +1037,7 @@
       justify-content: flex-end;
     }
 
-    /* ==================== TAB REKAP NILAI — TEPAT 3 CARD (GAMBAR 8 & 9) ==================== */
+    /* ==================== TAB REKAP NILAI — TEPAT 3 CARD ==================== */
     .rk-rekap-wrap {
       padding: 20px 18px 28px;
       background: #eef2f6;
@@ -1124,10 +1088,7 @@
     .rk-kpi-card.accent-dark .rk-kpi-label,
     .rk-kpi-card.accent-dark .rk-kpi-val { color: #ffffff; }
 
-    /* Card ke-3: Progress bar + tombol Cetak PDF & Simpan Semua Form */
-    .rk-action-card {
-      gap: 10px;
-    }
+    .rk-action-card { gap: 10px; }
 
     .rk-ac-head {
       display: flex;
@@ -1327,10 +1288,8 @@
     }
 
     @media (max-width: 980px) {
-      /* Layar sempit pakai scroll horizontal; subbar tetap sticky di atas */
       .rk-table-wrap { overflow-x: auto; }
       .rk-table thead th { position: static; }
-      .rk-prog-tip { display: none; }
     }
 
     @media (max-width: 720px) {
@@ -1343,7 +1302,6 @@
   </style>
 </head>
 <body>
-  <!-- HEADER TERPADU PADAT (BARIS ATAS LAMA DIHAPUS & DIGABUNG) -->
   <header class="rk-header">
     <div class="rk-header-inner">
       <div class="rk-main-row">
@@ -1385,7 +1343,6 @@
           </div>
         </div>
 
-        <!-- Switcher SMP/SMA + GANJIL + Keluar satu kelompok dengan dropdown & navigasi peserta -->
         <div class="rk-nav-cluster">
           <div class="rk-util-row">
             <div class="rk-seg" id="tingkatSwitch">
@@ -1425,19 +1382,14 @@
             <span class="rk-form-title">FORM PBB &amp; DANPAS — JURI 1 (Pelda Budi Santoso)</span>
             <span class="rk-pill-stat total" id="sub-j1">Total Juri 1: 0 / 950</span>
             <span class="rk-pill-stat draft" id="state-j1">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j1"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-j1"></span>
           </div>
           <div class="rk-subbar-right">
             <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j1" data-unlock="j1">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-j1" data-reset="j1" title="Hapus semua nilai yang belum tersimpan">Reset</button>
             <button type="button" class="rk-btn rk-btn-save" id="btnSave-j1">Simpan Nilai Juri 1</button>
           </div>
-        </div>
-        <div class="rk-prog-row">
-          <div class="rk-prog-left">
-            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j1"></div></div>
-            <span class="rk-prog-text" id="prog-text-j1">Juri 1: Terisi 0 / 27 item • Kurang 27 baris</span>
-            <span class="rk-keybuf-pill hidden" id="keybuf-j1"></span>
-          </div>
-          <span class="rk-prog-tip">Panah geser sorotan • Enter pilih &amp; turun lurus • Ctrl+S simpan</span>
         </div>
       </div>
       <div class="rk-table-wrap">
@@ -1457,19 +1409,14 @@
             <span class="rk-form-title">FORM PBB &amp; DANPAS — JURI 2 (Sertu Ladi)</span>
             <span class="rk-pill-stat total" id="sub-j2">Total Juri 2: 0 / 950</span>
             <span class="rk-pill-stat draft" id="state-j2">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j2"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-j2"></span>
           </div>
           <div class="rk-subbar-right">
             <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j2" data-unlock="j2">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-j2" data-reset="j2" title="Hapus semua nilai yang belum tersimpan">Reset</button>
             <button type="button" class="rk-btn rk-btn-save" id="btnSave-j2">Simpan Nilai Juri 2</button>
           </div>
-        </div>
-        <div class="rk-prog-row">
-          <div class="rk-prog-left">
-            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j2"></div></div>
-            <span class="rk-prog-text" id="prog-text-j2">Juri 2: Terisi 0 / 27 item • Kurang 27 baris</span>
-            <span class="rk-keybuf-pill hidden" id="keybuf-j2"></span>
-          </div>
-          <span class="rk-prog-tip">Panah geser sorotan • Enter pilih &amp; turun lurus • Ctrl+S simpan</span>
         </div>
       </div>
       <div class="rk-table-wrap">
@@ -1489,20 +1436,15 @@
             <span class="rk-form-title">FORM VAFOR &amp; DANPAS — JURI 3 (Aditya Rendy)</span>
             <span class="rk-pill-stat total" id="sub-j3">Total Juri 3: 0 / 500</span>
             <span class="rk-pill-stat draft" id="state-j3">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j3"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-j3"></span>
           </div>
           <div class="rk-subbar-right">
             <button type="button" class="rk-btn rk-btn-vafor0" id="btnTanpaVafor-j3">Tanpa Vafor (J3)</button>
             <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j3" data-unlock="j3">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-j3" data-reset="j3" title="Hapus semua nilai yang belum tersimpan">Reset</button>
             <button type="button" class="rk-btn rk-btn-save" id="btnSave-j3">Simpan Nilai Juri 3</button>
           </div>
-        </div>
-        <div class="rk-prog-row">
-          <div class="rk-prog-left">
-            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j3"></div></div>
-            <span class="rk-prog-text" id="prog-text-j3">Juri 3: Terisi 0 / 28 item • Kurang 28 baris</span>
-            <span class="rk-keybuf-pill hidden" id="keybuf-j3"></span>
-          </div>
-          <span class="rk-prog-tip">Panah geser sorotan • Enter pilih &amp; turun lurus • Ctrl+S simpan</span>
         </div>
       </div>
       <div class="rk-table-wrap">
@@ -1522,20 +1464,15 @@
             <span class="rk-form-title">FORM VAFOR &amp; DANPAS — JURI 4 (Dimas Pratama M)</span>
             <span class="rk-pill-stat total" id="sub-j4">Total Juri 4: 0 / 500</span>
             <span class="rk-pill-stat draft" id="state-j4">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j4"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-j4"></span>
           </div>
           <div class="rk-subbar-right">
             <button type="button" class="rk-btn rk-btn-vafor0" id="btnTanpaVafor-j4">Tanpa Vafor (J4)</button>
             <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j4" data-unlock="j4">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-j4" data-reset="j4" title="Hapus semua nilai yang belum tersimpan">Reset</button>
             <button type="button" class="rk-btn rk-btn-save" id="btnSave-j4">Simpan Nilai Juri 4</button>
           </div>
-        </div>
-        <div class="rk-prog-row">
-          <div class="rk-prog-left">
-            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j4"></div></div>
-            <span class="rk-prog-text" id="prog-text-j4">Juri 4: Terisi 0 / 28 item • Kurang 28 baris</span>
-            <span class="rk-keybuf-pill hidden" id="keybuf-j4"></span>
-          </div>
-          <span class="rk-prog-tip">Panah geser sorotan • Enter pilih &amp; turun lurus • Ctrl+S simpan</span>
         </div>
       </div>
       <div class="rk-table-wrap">
@@ -1555,19 +1492,14 @@
             <span class="rk-form-title">FORM KOSTUM &amp; MAKE UP (JURI TUNGGAL)</span>
             <span class="rk-pill-stat total" id="sub-kostum">Total: 0 / 100</span>
             <span class="rk-pill-stat draft" id="state-kostum">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-kostum"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-kostum"></span>
           </div>
           <div class="rk-subbar-right">
             <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-kostum" data-unlock="kostum">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-kostum" data-reset="kostum" title="Hapus semua nilai yang belum tersimpan">Reset</button>
             <button type="button" class="rk-btn rk-btn-save" id="btnSave-kostum">Simpan Kostum &amp; Makeup</button>
           </div>
-        </div>
-        <div class="rk-prog-row">
-          <div class="rk-prog-left">
-            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-kostum"></div></div>
-            <span class="rk-prog-text" id="prog-text-kostum">Kostum &amp; Makeup: Terisi 0 / 10 item • Kurang 10 baris</span>
-            <span class="rk-keybuf-pill hidden" id="keybuf-kostum"></span>
-          </div>
-          <span class="rk-prog-tip">Panah geser sorotan • Enter pilih &amp; turun lurus • Ctrl+S simpan</span>
         </div>
       </div>
       <div class="rk-table-wrap">
@@ -1591,14 +1523,9 @@
           </div>
           <div class="rk-subbar-right">
             <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-pengurangan" data-unlock="pengurangan">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-pengurangan" data-reset="pengurangan" title="Hapus semua pengurangan yang belum tersimpan">Reset</button>
             <button type="button" class="rk-btn rk-btn-save" id="btnSave-pengurangan">Simpan Pengurangan Poin</button>
           </div>
-        </div>
-        <div class="rk-prog-row">
-          <div class="rk-prog-left">
-            <span class="rk-prog-text" id="prog-text-pengurangan">Pengurangan waktu terhitung otomatis dari Timer PBB + Timer Vafor</span>
-          </div>
-          <span class="rk-prog-tip">Ctrl+S simpan</span>
         </div>
       </div>
       <div class="rk-pen-wrap">
@@ -1616,7 +1543,7 @@
       </div>
     </section>
 
-    <!-- TAB REKAP NILAI — TEPAT 3 CARD (GAMBAR 8 & 9) -->
+    <!-- TAB REKAP NILAI — TEPAT 3 CARD -->
     <section id="panel-rekap" class="rk-panel">
       <div class="rk-rekap-wrap">
         <div class="rk-kpi-grid">
