@@ -3,31 +3,83 @@
   const session = C.requireSession(['rekap.html']);
   if (!session) return;
 
-  // Terapkan tema Merah (Ganjil) atau Biru (Genap)
-  document.body.classList.add('theme-' + (session.theme || (session.parity === 'even' ? 'genap' : 'ganjil')));
+  const isGenap = session.theme === 'genap' || session.parity === 'even';
+  document.body.classList.add(isGenap ? 'theme-genap' : 'theme-ganjil');
 
-  const TAB_DEF = {
-    j1: ['PBB', 'DANPAS_PBB'],
-    j2: ['PBB', 'DANPAS_PBB'],
-    j3: ['VARIASI', 'FORMASI', 'DANPAS_VAFOR'],
-    j4: ['VARIASI', 'FORMASI', 'DANPAS_VAFOR'],
-    kostum: ['KOSTUM', 'MAKEUP']
-  };
   const ALL_FORM_KEYS = ['j1', 'j2', 'j3', 'j4', 'kostum', 'pengurangan'];
+
+  const TAB_META = {
+    j1: {
+      short: 'Juri 1',
+      saveLabel: 'Simpan Nilai Juri 1',
+      max: 950,
+      totalItems: 27,
+      sections: [
+        { key: 'PBB', title: 'A. MATERI PBB (21 ABA-ABA • MAX 855)', split: [2, 3, 3, 1] },
+        { key: 'DANPAS_PBB', title: 'B. DANPAS PBB (6 KRITERIA • MAX 95)', split: [2, 3, 3, 1] }
+      ]
+    },
+    j2: {
+      short: 'Juri 2',
+      saveLabel: 'Simpan Nilai Juri 2',
+      max: 950,
+      totalItems: 27,
+      sections: [
+        { key: 'PBB', title: 'A. MATERI PBB (21 ABA-ABA • MAX 855)', split: [2, 3, 3, 1] },
+        { key: 'DANPAS_PBB', title: 'B. DANPAS PBB (6 KRITERIA • MAX 95)', split: [2, 3, 3, 1] }
+      ]
+    },
+    j3: {
+      short: 'Juri 3',
+      saveLabel: 'Simpan Nilai Juri 3',
+      max: 500,
+      totalItems: 28,
+      sections: [
+        { key: 'VARIASI', title: 'C. VARIASI (10 KRITERIA • MAX 200)', split: [2, 2, 2, 1] },
+        { key: 'FORMASI', title: 'D. FORMASI (13 KRITERIA • MAX 250)', split: [2, 2, 2, 1] },
+        { key: 'DANPAS_VAFOR', title: 'E. DANPAS VAFOR (5 KRITERIA • MAX 50)', split: [2, 2, 2, 1] }
+      ]
+    },
+    j4: {
+      short: 'Juri 4',
+      saveLabel: 'Simpan Nilai Juri 4',
+      max: 500,
+      totalItems: 28,
+      sections: [
+        { key: 'VARIASI', title: 'C. VARIASI (10 KRITERIA • MAX 200)', split: [2, 2, 2, 1] },
+        { key: 'FORMASI', title: 'D. FORMASI (13 KRITERIA • MAX 250)', split: [2, 2, 2, 1] },
+        { key: 'DANPAS_VAFOR', title: 'E. DANPAS VAFOR (5 KRITERIA • MAX 50)', split: [2, 2, 2, 1] }
+      ]
+    },
+    kostum: {
+      short: 'Kostum & Makeup',
+      saveLabel: 'Simpan Kostum & Makeup',
+      max: 100,
+      totalItems: 10,
+      sections: [
+        { key: 'KOSTUM', title: 'F. KOSTUM (5 KRITERIA • MAX 50)', split: [1, 1, 2, 1] },
+        { key: 'MAKEUP', title: 'G. MAKE UP (5 KRITERIA • MAX 50)', split: [1, 1, 2, 1] }
+      ]
+    },
+    pengurangan: {
+      short: 'Pengurangan Poin',
+      saveLabel: 'Simpan Pengurangan Poin'
+    }
+  };
 
   const state = {
     tingkat: 'SMP/MTs',
     participants: [],
     currentNo: null,
     activeTab: 'j1',
-    waktu1: '0:00',
-    waktu2: '0:00',
+    waktuPbb: '0:00',
+    waktuVafor: '0:00',
     scores: createEmptyScores(),
     penalties: createEmptyPenalties(),
     checkerLog: null,
     lockedTabs: {},
     dirtyTabs: new Set(),
-    cache: new Map(), // key: `${tingkat}|${no}` -> snapshot
+    cache: new Map(),
     keyBuf: ''
   };
 
@@ -48,22 +100,23 @@
     return p;
   }
 
-  function cacheKey(tingkat, no) {
-    return tingkat + '|' + Number(no);
-  }
-
-  function cloneData(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  }
+  function cacheKey(tingkat, no) { return tingkat + '|' + Number(no); }
+  function cloneData(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function sumArr(arr) { return (arr || []).reduce((a, v) => a + (Number(v) || 0), 0); }
+  function countArr(arr) { return (arr || []).filter(v => v !== null && v !== undefined).length; }
 
   function getSchoolName() {
     const p = state.participants.find(x => x.no === state.currentNo);
     return p ? p.nama : '-';
   }
 
-  /* ==================== TIME & OVERTIME ==================== */
+  function getParityText() {
+    return session.parity === 'odd' ? 'GANJIL' : (session.parity === 'even' ? 'GENAP' : 'LENGKAP');
+  }
+
+  /* ==================== TIMER ==================== */
   function computeOvertime() {
-    const totalSec = C.parseSeconds(state.waktu1) + C.parseSeconds(state.waktu2);
+    const totalSec = C.parseSeconds(state.waktuPbb) + C.parseSeconds(state.waktuVafor);
     const overSec = Math.max(0, totalSec - C.MAX_TIME_SECONDS);
     return { totalSec, overSec, penalty: overSec * C.OVERTIME_RATE };
   }
@@ -71,87 +124,107 @@
   function updateTimerUI() {
     const { totalSec, overSec, penalty } = computeOvertime();
     document.getElementById('timerTotalVal').textContent = C.formatSeconds(totalSec);
-    document.getElementById('timerTotalBox').classList.toggle('overtime', overSec > 0);
-    const hint = document.getElementById('overtimeHint');
+    document.getElementById('timerTotalBox').classList.toggle('over', overSec > 0);
+    const hint = document.getElementById('timerStatusHint');
     if (overSec > 0) {
-      hint.textContent = `Lewat batas 9:00 (+${overSec} dtk) → Penalti otomatis: ${penalty} poin`;
-      hint.classList.remove('hidden');
+      hint.textContent = `Lewat +${overSec} dtk • Penalti ${penalty}`;
+      hint.classList.add('over');
     } else {
-      hint.classList.add('hidden');
+      hint.textContent = 'Aman • Tanpa minus';
+      hint.classList.remove('over');
     }
     const autoBox = document.getElementById('pen-total-p3');
     if (autoBox) autoBox.textContent = String(penalty);
-    recalcTotals();
+    recalcAndRenderSummary();
   }
 
-  /* ==================== RENDERING ==================== */
-  function renderHero() {
-    document.getElementById('heroNo').textContent = state.currentNo ? String(state.currentNo).padStart(2, '0') : '-';
-    document.getElementById('heroSchool').textContent = state.currentNo ? getSchoolName() : 'Tidak ada peserta';
-    document.getElementById('heroTingkatChip').textContent = state.tingkat;
-
-    const savedCount = ALL_FORM_KEYS.filter(k => Boolean(state.lockedTabs[k])).length;
-    const prog = document.getElementById('heroProgress');
-    prog.textContent = `${savedCount} / 6 Form Tersimpan`;
-    prog.className = 'chip ' + (savedCount === 6 ? 'ok' : (savedCount > 0 ? 'warn' : 'danger'));
-
-    ALL_FORM_KEYS.forEach(k => {
-      const btn = document.querySelector(`.tab-btn[data-tab="${k}"]`);
-      if (btn) btn.classList.toggle('saved-tab', Boolean(state.lockedTabs[k]) && !state.dirtyTabs.has(k));
-    });
-  }
-
-  function renderRubricSection(tabKey, aspekKey) {
-    const container = document.getElementById(`list-${tabKey}-${aspekKey}`);
-    if (!container) return;
-    const locked = Boolean(state.lockedTabs[tabKey]);
-    const items = C.RUBRIC[aspekKey];
-    const arr = state.scores[tabKey][aspekKey];
-
-    container.innerHTML = items.map((item, idx) => {
-      const cur = arr[idx];
-      const isZero = cur === 0;
-      const cls = isZero ? ' zero-scored' : (cur !== null ? ' scored' : '');
-      const lockCls = locked ? ' locked' : '';
-      const caps = item.options.map(opt => {
-        const active = cur === opt ? ' active' : '';
-        return `<button type="button" class="cap-btn${active}" ${locked ? 'disabled' : ''} data-tab="${tabKey}" data-aspek="${aspekKey}" data-idx="${idx}" data-val="${opt}">${opt}</button>`;
-      }).join('');
-
-      return `
-        <div class="rubric-card${cls}${lockCls}" tabindex="0" data-card-tab="${tabKey}" data-card-aspek="${aspekKey}" data-card-idx="${idx}">
-          <div class="rubric-info">
-            <div class="rubric-title">${item.no}. ${C.esc(item.name)}${isZero ? '<span class="zero-pill">0 (Tanpa Vafor)</span>' : ''}</div>
-            <div class="rubric-meta">Max: ${item.max} / juri</div>
-          </div>
-          <div class="capsules">${caps}</div>
-        </div>
-      `;
+  /* ==================== BUILD COLOR-CODED TABLE ==================== */
+  function renderGroupButtons(opts, cur, tabKey, aspekKey, idx, locked) {
+    return opts.map(val => {
+      const act = cur === val ? ' active' : '';
+      return `<button type="button" class="rk-cap${act}" ${locked ? 'disabled' : ''} data-tab="${tabKey}" data-aspek="${aspekKey}" data-idx="${idx}" data-val="${val}">${val}</button>`;
     }).join('');
   }
 
-  function renderTabContent(tabKey) {
-    if (TAB_DEF[tabKey]) {
-      const locked = Boolean(state.lockedTabs[tabKey]);
-      const lockBar = document.getElementById(`lock-${tabKey}`);
-      const saveBtn = document.getElementById(`btnSave-${tabKey}`);
-      const tvBtn = document.getElementById(`btnTanpaVafor-${tabKey}`);
-      if (lockBar) lockBar.classList.toggle('hidden', !locked);
-      if (saveBtn) saveBtn.disabled = locked;
-      if (tvBtn) tvBtn.disabled = locked;
-      TAB_DEF[tabKey].forEach(aspekKey => renderRubricSection(tabKey, aspekKey));
+  function renderScoreTab(tabKey) {
+    const meta = TAB_META[tabKey];
+    const locked = Boolean(state.lockedTabs[tabKey]);
+    const tbody = document.getElementById(`tbody-${tabKey}`);
+    if (!tbody || !meta.sections) return;
+
+    const btnSave = document.getElementById(`btnSave-${tabKey}`);
+    const btnUnlock = document.getElementById(`btnUnlock-${tabKey}`);
+    const btnTv = document.getElementById(`btnTanpaVafor-${tabKey}`);
+    const stPill = document.getElementById(`state-${tabKey}`);
+
+    if (btnSave) btnSave.classList.toggle('hidden', locked);
+    if (btnUnlock) btnUnlock.classList.toggle('hidden', !locked);
+    if (btnTv) btnTv.disabled = locked;
+
+    if (stPill) {
+      if (locked && !state.dirtyTabs.has(tabKey)) {
+        stPill.textContent = 'Tersimpan';
+        stPill.className = 'rk-pill-stat saved';
+      } else {
+        stPill.textContent = state.dirtyTabs.has(tabKey) ? 'Belum disimpan' : 'Draft';
+        stPill.className = 'rk-pill-stat draft';
+      }
     }
-    if (tabKey === 'pengurangan') renderPenalties();
+
+    let html = '';
+    meta.sections.forEach(sec => {
+      html += `<tr class="rk-sec-row"><td colspan="7">${sec.title}</td></tr>`;
+      const items = C.RUBRIC[sec.key];
+      const arr = state.scores[tabKey][sec.key];
+      const [cK, cC, cB, cSB] = sec.split;
+
+      items.forEach((item, idx) => {
+        const cur = arr[idx];
+        const kOpts = item.options.slice(0, cK);
+        const cOpts = item.options.slice(cK, cK + cC);
+        const bOpts = item.options.slice(cK + cC, cK + cC + cB);
+        const sbOpts = item.options.slice(cK + cC + cB, cK + cC + cB + cSB);
+        const zeroActive = cur === 0 ? ' active' : '';
+
+        html += `
+          <tr class="rk-row${cur === 0 ? ' is-zero' : ''}" tabindex="0" data-row-tab="${tabKey}" data-row-aspek="${sec.key}" data-row-idx="${idx}">
+            <td class="cell-no">${item.no}</td>
+            <td class="cell-name">
+              <div class="rk-move-title">${C.esc(item.name)}</div>
+              <span class="rk-move-max">Maksimal ${item.max} poin</span>
+            </td>
+            <td class="cell-zero">
+              <button type="button" class="rk-cap zero-btn${zeroActive}" ${locked ? 'disabled' : ''} data-tab="${tabKey}" data-aspek="${sec.key}" data-idx="${idx}" data-val="0">0</button>
+            </td>
+            <td class="cell-k"><div class="rk-btn-group">${renderGroupButtons(kOpts, cur, tabKey, sec.key, idx, locked)}</div></td>
+            <td class="cell-c"><div class="rk-btn-group">${renderGroupButtons(cOpts, cur, tabKey, sec.key, idx, locked)}</div></td>
+            <td class="cell-b"><div class="rk-btn-group">${renderGroupButtons(bOpts, cur, tabKey, sec.key, idx, locked)}</div></td>
+            <td class="cell-sb"><div class="rk-btn-group">${renderGroupButtons(sbOpts, cur, tabKey, sec.key, idx, locked)}</div></td>
+          </tr>
+        `;
+      });
+    });
+
+    tbody.innerHTML = html;
   }
 
   function renderPenalties() {
     const locked = Boolean(state.lockedTabs.pengurangan);
-    document.getElementById('lock-pengurangan').classList.toggle('hidden', !locked);
-    document.getElementById('btnSave-pengurangan').disabled = locked;
+    document.getElementById('btnSave-pengurangan').classList.toggle('hidden', locked);
+    document.getElementById('btnUnlock-pengurangan').classList.toggle('hidden', !locked);
+
+    const stPill = document.getElementById('state-pengurangan');
+    if (locked && !state.dirtyTabs.has('pengurangan')) {
+      stPill.textContent = 'Tersimpan';
+      stPill.className = 'rk-pill-stat saved';
+    } else {
+      stPill.textContent = state.dirtyTabs.has('pengurangan') ? 'Belum disimpan' : 'Draft';
+      stPill.className = 'rk-pill-stat draft';
+    }
 
     const noteBanner = document.getElementById('checkerNoteBanner');
     if (state.checkerLog && state.checkerLog.notes) {
-      noteBanner.textContent = `Catatan Checker (${state.checkerLog.operator || '-'}): ${state.checkerLog.notes}`;
+      noteBanner.textContent = `Catatan Checker (${state.checkerLog.operator || 'Petugas'}): ${state.checkerLog.notes}`;
       noteBanner.classList.remove('hidden');
     } else {
       noteBanner.classList.add('hidden');
@@ -163,14 +236,14 @@
         if (item.auto) {
           const { penalty } = computeOvertime();
           return `
-            <div class="penalty-item${penalty < 0 ? ' active-pen' : ''}">
-              <div class="pen-left">
-                <div class="pen-name">${item.no}. ${C.esc(item.name)}</div>
-                <div class="pen-unit">${C.esc(item.unit)} (Otomatis dari Waktu)</div>
+            <div class="rk-pen-item${penalty < 0 ? ' active-pen' : ''}">
+              <div>
+                <div class="rk-pen-name">${item.no}. ${C.esc(item.name)}</div>
+                <div class="rk-pen-unit">${C.esc(item.unit)} • Otomatis dari Timer PBB &amp; Vafor</div>
               </div>
-              <div class="pen-right">
-                <span class="chip">AUTO</span>
-                <div class="pen-total" id="pen-total-${item.id}">${penalty}</div>
+              <div class="rk-pen-controls">
+                <span class="rk-pill-stat total">OTOMATIS</span>
+                <div class="rk-pen-total" id="pen-total-${item.id}">${penalty}</div>
               </div>
             </div>
           `;
@@ -178,18 +251,18 @@
         const total = Number(state.penalties[group][item.id]) || 0;
         const qty = total !== 0 ? Math.abs(Math.round(total / item.rate)) : 0;
         const presets = (item.presets || []).map(p =>
-          `<button type="button" class="preset-btn" ${locked ? 'disabled' : ''} data-group="${group}" data-id="${item.id}" data-rate="${item.rate}" data-qty="${p}">${p}</button>`
+          `<button type="button" class="rk-preset" ${locked ? 'disabled' : ''} data-group="${group}" data-id="${item.id}" data-rate="${item.rate}" data-qty="${p}">${p}</button>`
         ).join('');
         return `
-          <div class="penalty-item${total < 0 ? ' active-pen' : ''}" id="pen-row-${item.id}">
-            <div class="pen-left">
-              <div class="pen-name">${item.no}. ${C.esc(item.name)}</div>
-              <div class="pen-unit">${C.esc(item.unit)}</div>
+          <div class="rk-pen-item${total < 0 ? ' active-pen' : ''}" id="pen-row-${item.id}">
+            <div>
+              <div class="rk-pen-name">${item.no}. ${C.esc(item.name)}</div>
+              <div class="rk-pen-unit">${C.esc(item.unit)}</div>
             </div>
-            <div class="pen-right">
-              <div class="preset-row">${presets}</div>
-              <input type="number" min="0" step="1" class="pen-qty" ${locked ? 'disabled' : ''} value="${qty}" data-group="${group}" data-id="${item.id}" data-rate="${item.rate}" />
-              <div class="pen-total" id="pen-total-${item.id}">${total}</div>
+            <div class="rk-pen-controls">
+              ${presets}
+              <input type="number" min="0" step="1" class="rk-pen-qty" ${locked ? 'disabled' : ''} value="${qty}" data-group="${group}" data-id="${item.id}" data-rate="${item.rate}" />
+              <div class="rk-pen-total" id="pen-total-${item.id}">${total}</div>
             </div>
           </div>
         `;
@@ -197,124 +270,224 @@
     });
   }
 
-  function sumArr(arr) {
-    return (arr || []).reduce((acc, v) => acc + (Number(v) || 0), 0);
+  function renderHero() {
+    const school = state.currentNo ? getSchoolName() : 'Tidak ada peserta';
+    document.getElementById('heroNo').textContent = state.currentNo ? String(state.currentNo).padStart(2, '0') : '-';
+    document.getElementById('heroSchool').textContent = school;
+    document.getElementById('heroMetaPill').textContent = `${state.tingkat} • ${getParityText()}`;
+    document.getElementById('parityBadge').textContent = getParityText();
+
+    const savedCount = ALL_FORM_KEYS.filter(k => Boolean(state.lockedTabs[k]) && !state.dirtyTabs.has(k)).length;
+    const prog = document.getElementById('heroProgress');
+    prog.textContent = `${savedCount} / 6 Form Tersimpan`;
+    prog.className = savedCount === 6 ? '' : 'warn';
+    document.getElementById('badge-rekap').textContent = `${savedCount}/6`;
+    document.getElementById('badge-rekap').classList.toggle('saved', savedCount === 6);
+
+    document.querySelectorAll('#tingkatSwitch .rk-seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tingkat === state.tingkat);
+    });
   }
-  function countArr(arr) {
-    return (arr || []).filter(v => v !== null && v !== undefined).length;
+
+  function getTabFilledCount(tabKey) {
+    const meta = TAB_META[tabKey];
+    if (!meta || !meta.sections) return { filled: 0, total: 0 };
+    const filled = meta.sections.reduce((acc, s) => acc + countArr(state.scores[tabKey][s.key]), 0);
+    return { filled, total: meta.totalItems };
   }
 
-  function recalcTotals() {
-    const j1 = sumArr(state.scores.j1.PBB) + sumArr(state.scores.j1.DANPAS_PBB);
-    const j2 = sumArr(state.scores.j2.PBB) + sumArr(state.scores.j2.DANPAS_PBB);
-    const j3 = sumArr(state.scores.j3.VARIASI) + sumArr(state.scores.j3.FORMASI) + sumArr(state.scores.j3.DANPAS_VAFOR);
-    const j4 = sumArr(state.scores.j4.VARIASI) + sumArr(state.scores.j4.FORMASI) + sumArr(state.scores.j4.DANPAS_VAFOR);
-    const km = sumArr(state.scores.kostum.KOSTUM) + sumArr(state.scores.kostum.MAKEUP);
+  function updateFooter() {
+    const tab = state.activeTab;
+    const progTrack = document.getElementById('footerProgTrack');
+    const progFill = document.getElementById('footerProgFill');
+    const msg = document.getElementById('footerStatusText');
+    const tip = document.getElementById('footerTip');
+    const btnSave = document.getElementById('footerBtnSave');
+    const btnUnlock = document.getElementById('footerBtnUnlock');
+    const btnPdf = document.getElementById('footerBtnPdf');
+    const btnSaveAll = document.getElementById('footerBtnSaveAll');
 
-    const f1 = countArr(state.scores.j1.PBB) + countArr(state.scores.j1.DANPAS_PBB);
-    const f2 = countArr(state.scores.j2.PBB) + countArr(state.scores.j2.DANPAS_PBB);
-    const f3 = countArr(state.scores.j3.VARIASI) + countArr(state.scores.j3.FORMASI) + countArr(state.scores.j3.DANPAS_VAFOR);
-    const f4 = countArr(state.scores.j4.VARIASI) + countArr(state.scores.j4.FORMASI) + countArr(state.scores.j4.DANPAS_VAFOR);
-    const fKm = countArr(state.scores.kostum.KOSTUM) + countArr(state.scores.kostum.MAKEUP);
+    if (tab === 'rekap') {
+      const savedCount = ALL_FORM_KEYS.filter(k => Boolean(state.lockedTabs[k]) && !state.dirtyTabs.has(k)).length;
+      progTrack.classList.remove('hidden');
+      progFill.style.width = `${Math.round((savedCount / 6) * 100)}%`;
+      progFill.classList.toggle('draft', savedCount < 6);
+      msg.textContent = `Status Rekap: ${savedCount} / 6 Form Tersimpan`;
+      tip.textContent = 'Pastikan semua tab sudah tersimpan sebelum cetak PDF';
+      btnSave.classList.add('hidden');
+      btnUnlock.classList.add('hidden');
+      btnPdf.classList.remove('hidden');
+      btnSaveAll.classList.remove('hidden');
+      return;
+    }
 
-    document.getElementById('badge-j1').textContent = `${f1}/27`;
-    document.getElementById('badge-j2').textContent = `${f2}/27`;
-    document.getElementById('badge-j3').textContent = `${f3}/28`;
-    document.getElementById('badge-j4').textContent = `${f4}/28`;
-    document.getElementById('badge-kostum').textContent = `${fKm}/10`;
+    const locked = Boolean(state.lockedTabs[tab]);
+    const dirty = state.dirtyTabs.has(tab);
+    btnPdf.classList.add('hidden');
+    btnSaveAll.classList.add('hidden');
 
-    document.getElementById('sub-j1').textContent = `Total: ${j1} / 950`;
-    document.getElementById('sub-j2').textContent = `Total: ${j2} / 950`;
-    document.getElementById('sub-j3').textContent = `Total: ${j3} / 500`;
-    document.getElementById('sub-j4').textContent = `Total: ${j4} / 500`;
-    document.getElementById('sub-kostum').textContent = `Total: ${km} / 100`;
+    if (tab === 'pengurangan') {
+      progTrack.classList.add('hidden');
+      msg.textContent = locked && !dirty
+        ? 'Pengurangan Poin tersimpan — Klik "Ubah Nilai" untuk mengedit'
+        : 'Pengurangan Poin (klik tombol simpan untuk menerapkan tab ini)';
+      tip.textContent = 'Waktu otomatis terhitung dari Timer PBB + Timer Vafor';
+    } else {
+      const { filled, total } = getTabFilledCount(tab);
+      progTrack.classList.remove('hidden');
+      progFill.style.width = `${Math.round((filled / total) * 100)}%`;
+      progFill.classList.toggle('draft', !locked || dirty);
+      msg.textContent = locked && !dirty
+        ? `Tersimpan (${filled} / ${total} item) — Klik "Ubah Nilai" untuk mengedit`
+        : `${TAB_META[tab].short}: Terisi ${filled} / ${total} item${dirty ? ' • Belum disimpan' : ''}`;
+      tip.textContent = 'Ketik angka + Enter pindah cepat • ←/→ ubah nilai • Ctrl+S simpan';
+    }
 
-    const { penalty: timePen } = computeOvertime();
+    if (locked) {
+      btnSave.classList.add('hidden');
+      btnUnlock.classList.remove('hidden');
+    } else {
+      btnUnlock.classList.add('hidden');
+      btnSave.textContent = TAB_META[tab].saveLabel;
+      btnSave.classList.remove('hidden');
+    }
+  }
+
+  function recalcAndRenderSummary() {
+    const j1Pbb = sumArr(state.scores.j1.PBB);
+    const j2Pbb = sumArr(state.scores.j2.PBB);
+    const j1Dan = sumArr(state.scores.j1.DANPAS_PBB);
+    const j2Dan = sumArr(state.scores.j2.DANPAS_PBB);
+
+    const j3Var = sumArr(state.scores.j3.VARIASI);
+    const j4Var = sumArr(state.scores.j4.VARIASI);
+    const j3For = sumArr(state.scores.j3.FORMASI);
+    const j4For = sumArr(state.scores.j4.FORMASI);
+    const j3Dan = sumArr(state.scores.j3.DANPAS_VAFOR);
+    const j4Dan = sumArr(state.scores.j4.DANPAS_VAFOR);
+
+    const kos = sumArr(state.scores.kostum.KOSTUM);
+    const mkp = sumArr(state.scores.kostum.MAKEUP);
+
+    const j1 = j1Pbb + j1Dan;
+    const j2 = j2Pbb + j2Dan;
+    const j3 = j3Var + j3For + j3Dan;
+    const j4 = j4Var + j4For + j4Dan;
+    const km = kos + mkp;
+
+    const { totalSec, penalty: timePen } = computeOvertime();
     let penPer = timePen;
     C.PENALTY.PERINGKAT.forEach(it => { if (!it.auto) penPer += Number(state.penalties.PERINGKAT[it.id]) || 0; });
     let penUm = 0;
     C.PENALTY.UMUM.forEach(it => { penUm += Number(state.penalties.UMUM[it.id]) || 0; });
 
-    document.getElementById('sub-pen-peringkat').textContent = `Peringkat: ${penPer}`;
-    document.getElementById('sub-pen-umum').textContent = `Umum: ${penUm}`;
-    document.getElementById('badge-pengurangan').textContent = String(penPer + penUm);
-
+    const totalPbb = j1Pbb + j2Pbb;
+    const totalDanpasPbb = j1Dan + j2Dan;
     const totalPeringkat = j1 + j2 + penPer;
     const totalUmum = totalPeringkat + j3 + j4 + km + penUm;
 
-    document.getElementById('footerPeringkat').textContent = String(totalPeringkat);
-    document.getElementById('footerUmum').textContent = String(totalUmum);
+    // Badges per tab
+    ['j1', 'j2', 'j3', 'j4', 'kostum'].forEach(k => {
+      const { filled, total } = getTabFilledCount(k);
+      const isSaved = Boolean(state.lockedTabs[k]) && !state.dirtyTabs.has(k);
+      const b = document.getElementById(`badge-${k}`);
+      if (b) {
+        b.textContent = isSaved ? '✓' : `${filled}/${total}`;
+        b.classList.toggle('saved', isSaved);
+      }
+    });
 
-    // Tab Rekap summary table
+    const penSaved = Boolean(state.lockedTabs.pengurangan) && !state.dirtyTabs.has('pengurangan');
+    const bPen = document.getElementById('badge-pengurangan');
+    bPen.textContent = penSaved ? '✓' : String(penPer + penUm);
+    bPen.classList.toggle('saved', penSaved);
+
+    // Subbar totals
+    document.getElementById('sub-j1').textContent = `Total Juri 1: ${j1} / 950`;
+    document.getElementById('sub-j2').textContent = `Total Juri 2: ${j2} / 950`;
+    document.getElementById('sub-j3').textContent = `Total Juri 3: ${j3} / 500`;
+    document.getElementById('sub-j4').textContent = `Total Juri 4: ${j4} / 500`;
+    document.getElementById('sub-kostum').textContent = `Total: ${km} / 100`;
+    document.getElementById('sub-pen-peringkat').textContent = `Peringkat: ${penPer}`;
+    document.getElementById('sub-pen-umum').textContent = `Umum: ${penUm}`;
+
+    // Tab Rekap KPI & tabel rincian (gaya referensi terakhir)
+    document.getElementById('kpiPbb').textContent = String(totalPbb);
+    document.getElementById('kpiDanpasPbb').textContent = String(totalDanpasPbb);
+    document.getElementById('kpiPeringkat').textContent = String(totalPeringkat);
+    document.getElementById('kpiUmum').textContent = String(totalUmum);
+
+    const noPad = state.currentNo ? String(state.currentNo).padStart(2, '0') : '-';
+    document.getElementById('rekapHeadTitle').textContent = `RINCIAN PEROLEHAN NILAI — ${getSchoolName()} (NO. ${noPad})`;
+    document.getElementById('rekapHeadTime').textContent = `Waktu Tampil: ${C.formatSeconds(totalSec)}`;
+
     document.getElementById('rekapSummaryBody').innerHTML = `
-      <tr><td>A+B. PBB &amp; Danpas — Juri 1 (Pelda Budi Santoso)</td><td class="num">${j1}</td></tr>
-      <tr><td>A+B. PBB &amp; Danpas — Juri 2 (Sertu Ladi)</td><td class="num">${j2}</td></tr>
-      <tr><td>G. Pengurangan Peringkat (termasuk Waktu ${timePen})</td><td class="num" style="color:var(--rose)">${penPer}</td></tr>
-      <tr class="highlight"><td>NILAI KEJUARAAN PERINGKAT (UTAMA)</td><td class="num">${totalPeringkat}</td></tr>
-      <tr><td>C+D+E. Vafor &amp; Danpas — Juri 3 (Aditya Rendy)</td><td class="num">${j3}</td></tr>
-      <tr><td>C+D+E. Vafor &amp; Danpas — Juri 4 (Dimas Pratama M)</td><td class="num">${j4}</td></tr>
-      <tr><td>F+G. Kostum (${sumArr(state.scores.kostum.KOSTUM)}) &amp; Make Up (${sumArr(state.scores.kostum.MAKEUP)})</td><td class="num">${km}</td></tr>
-      <tr><td>H. Pengurangan Umum</td><td class="num" style="color:var(--rose)">${penUm}</td></tr>
-      <tr class="highlight-green"><td>NILAI SEMENTARA JUARA UMUM</td><td class="num">${totalUmum}</td></tr>
+      <tr><td class="code">A.</td><td>PBB (Juri 1: ${j1Pbb} | Juri 2: ${j2Pbb})</td><td class="max">Max 1710</td><td class="score">${totalPbb}</td></tr>
+      <tr><td class="code">B.</td><td>Danpas PBB (Juri 1: ${j1Dan} | Juri 2: ${j2Dan})</td><td class="max">Max 190</td><td class="score">${totalDanpasPbb}</td></tr>
+      <tr><td class="code">C.</td><td>Variasi (Juri 3: ${j3Var} | Juri 4: ${j4Var})</td><td class="max">Max 400</td><td class="score">${j3Var + j4Var}</td></tr>
+      <tr><td class="code">D.</td><td>Formasi (Juri 3: ${j3For} | Juri 4: ${j4For})</td><td class="max">Max 500</td><td class="score">${j3For + j4For}</td></tr>
+      <tr><td class="code">E.</td><td>Danpas Vafor (Juri 3: ${j3Dan} | Juri 4: ${j4Dan})</td><td class="max">Max 100</td><td class="score">${j3Dan + j4Dan}</td></tr>
+      <tr><td class="code">F.</td><td>Kostum (Juri Tunggal)</td><td class="max">Max 50</td><td class="score">${kos}</td></tr>
+      <tr><td class="code">G.</td><td>Make Up (Juri Tunggal)</td><td class="max">Max 50</td><td class="score">${mkp}</td></tr>
+      <tr><td class="code">H1.</td><td>Pengurangan Juara Peringkat (termasuk waktu ${timePen})</td><td class="max">Min Peringkat</td><td class="score neg">${penPer}</td></tr>
+      <tr><td class="code">H2.</td><td>Pengurangan Juara Umum</td><td class="max">Min Umum</td><td class="score neg">${penUm}</td></tr>
     `;
 
-    const labels = {
-      j1: 'PBB & Danpas • J1',
-      j2: 'PBB & Danpas • J2',
-      j3: 'Vafor & Danpas • J3',
-      j4: 'Vafor & Danpas • J4',
-      kostum: 'Kostum & Makeup',
-      pengurangan: 'Pengurangan Poin'
-    };
     document.getElementById('rekapStatusGrid').innerHTML = ALL_FORM_KEYS.map(k => {
       const ok = Boolean(state.lockedTabs[k]) && !state.dirtyTabs.has(k);
-      return `<div class="status-tile ${ok ? 'ok' : 'wait'}">${labels[k]}<br><small>${ok ? 'Tersimpan' : (state.dirtyTabs.has(k) ? 'Belum disimpan' : 'Kosong / Draft')}</small></div>`;
+      const dirty = state.dirtyTabs.has(k);
+      const label = k === 'pengurangan' ? 'Pengurangan' : TAB_META[k].short;
+      return `
+        <button type="button" class="rk-st-tile ${ok ? 'ok' : (dirty ? 'dirty' : '')}" data-jump-tab="${k}">
+          <strong>${label}</strong>
+          <span>${ok ? 'Tersimpan ✓' : (dirty ? 'Belum disimpan' : 'Kosong / Draft')}</span>
+        </button>
+      `;
     }).join('');
 
     renderHero();
+    updateFooter();
   }
 
-  function renderAll() {
-    ALL_FORM_KEYS.forEach(renderTabContent);
+  function renderAllTabs() {
+    ['j1', 'j2', 'j3', 'j4', 'kostum'].forEach(renderScoreTab);
+    renderPenalties();
     updateTimerUI();
   }
 
   /* ==================== SNAPSHOT, CACHE & PREFETCH ==================== */
   function detectLockedFromSnapshot(res) {
     const locked = {};
-    Object.keys(TAB_DEF).forEach(k => {
-      const filled = TAB_DEF[k].some(aspek => countArr(res.scores[k][aspek]) > 0);
-      locked[k] = filled;
+    ['j1', 'j2', 'j3', 'j4', 'kostum'].forEach(k => {
+      locked[k] = TAB_META[k].sections.some(s => countArr(res.scores[k][s.key]) > 0);
     });
-    const anyPen =
+    locked.pengurangan =
       C.PENALTY.PERINGKAT.some(it => !it.auto && (Number(res.penalties.PERINGKAT[it.id]) || 0) !== 0) ||
       C.PENALTY.UMUM.some(it => (Number(res.penalties.UMUM[it.id]) || 0) !== 0);
-    locked.pengurangan = anyPen;
     return locked;
   }
 
   function applySnapshot(res) {
     state.currentNo = Number(res.noUrut);
-    state.waktu1 = res.waktu1 || '0:00';
-    state.waktu2 = res.waktu2 || '0:00';
+    state.waktuPbb = res.waktu1 || '0:00';
+    state.waktuVafor = res.waktu2 || '0:00';
     state.scores = cloneData(res.scores || createEmptyScores());
     state.penalties = cloneData(res.penalties || createEmptyPenalties());
     state.checkerLog = res.checkerLog || null;
     state.lockedTabs = detectLockedFromSnapshot(res);
     state.dirtyTabs.clear();
 
-    document.getElementById('inputTimer1').value = state.waktu1;
-    document.getElementById('inputTimer2').value = state.waktu2;
-    document.getElementById('timerSyncState').textContent = res.waktuStatus || 'G6 & G7';
-    renderAll();
+    document.getElementById('inputTimerPbb').value = state.waktuPbb;
+    document.getElementById('inputTimerVafor').value = state.waktuVafor;
+    renderAllTabs();
   }
 
   function syncCurrentToCache() {
     if (!state.currentNo) return;
     state.cache.set(cacheKey(state.tingkat, state.currentNo), {
       noUrut: state.currentNo,
-      waktu1: state.waktu1,
-      waktu2: state.waktu2,
+      waktu1: state.waktuPbb,
+      waktu2: state.waktuVafor,
       scores: cloneData(state.scores),
       penalties: cloneData(state.penalties),
       checkerLog: state.checkerLog
@@ -355,7 +528,7 @@
         return;
       }
       sel.innerHTML = state.participants
-        .map(p => `<option value="${p.no}">${String(p.no).padStart(2, '0')} - ${C.esc(p.nama)}</option>`)
+        .map(p => `<option value="${p.no}">No. Urut ${String(p.no).padStart(2, '0')} - ${C.esc(p.nama)}</option>`)
         .join('');
       state.currentNo = state.participants[0].no;
       sel.value = String(state.currentNo);
@@ -374,7 +547,7 @@
       prefetchAdjacent(noUrut);
       return;
     }
-    C.setLoading(true, `Mengambil nilai No. ${noUrut}...`);
+    C.setLoading(true, `Mengambil nilai No. Urut ${noUrut}...`);
     try {
       const res = await C.apiCall({
         action: 'getParticipantData',
@@ -393,21 +566,21 @@
   }
 
   /* ==================== SAVE HANDLERS ==================== */
-  async function handleSaveTimeHeader() {
+  async function handleSaveTime() {
     if (!state.currentNo) return;
-    const c1 = C.normalizeTime(document.getElementById('inputTimer1').value);
-    const c2 = C.normalizeTime(document.getElementById('inputTimer2').value);
-    if (!c1.ok) { C.showToast('Timer 1: ' + c1.error, true); return; }
-    if (!c2.ok) { C.showToast('Timer 2: ' + c2.error, true); return; }
+    const c1 = C.normalizeTime(document.getElementById('inputTimerPbb').value);
+    const c2 = C.normalizeTime(document.getElementById('inputTimerVafor').value);
+    if (!c1.ok) { C.showToast('Timer PBB: ' + c1.error, true); return; }
+    if (!c2.ok) { C.showToast('Timer Vafor: ' + c2.error, true); return; }
 
-    state.waktu1 = c1.value;
-    state.waktu2 = c2.value;
-    document.getElementById('inputTimer1').value = c1.value;
-    document.getElementById('inputTimer2').value = c2.value;
+    state.waktuPbb = c1.value;
+    state.waktuVafor = c2.value;
+    document.getElementById('inputTimerPbb').value = c1.value;
+    document.getElementById('inputTimerVafor').value = c2.value;
 
-    C.setLoading(true, 'Menyimpan waktu ke G6 & G7...');
+    C.setLoading(true, 'Menyimpan waktu tampil...');
     try {
-      const res = await C.apiCall({
+      await C.apiCall({
         action: 'saveTimer',
         tingkat: state.tingkat,
         noUrut: state.currentNo,
@@ -417,10 +590,10 @@
         operator: session.user,
         sekolah: getSchoolName()
       });
-      document.getElementById('timerSyncState').textContent = res.waktuStatus || 'Tersimpan';
       syncCurrentToCache();
       updateTimerUI();
-      C.showToast(res.message);
+      const { totalSec } = computeOvertime();
+      C.showToast(`Timer PBB (${c1.value}) & Timer Vafor (${c2.value}) tersimpan. Total: ${C.formatSeconds(totalSec)}.`);
     } catch (e) {
       C.showToast(e.message, true);
     } finally {
@@ -429,11 +602,12 @@
   }
 
   async function handleSaveTab(tabKey, markTanpaVafor = false) {
-    if (!state.currentNo) return;
-    C.setLoading(true, markTanpaVafor ? `Menyimpan Tanpa Vafor (${tabKey.toUpperCase()})...` : `Menyimpan Tab ${tabKey.toUpperCase()}...`);
+    if (!state.currentNo || !ALL_FORM_KEYS.includes(tabKey)) return;
+    const label = TAB_META[tabKey].short;
+    C.setLoading(true, markTanpaVafor ? `Menyimpan Tanpa Vafor (${label})...` : `Menyimpan ${label}...`);
     try {
       const payloadData = tabKey === 'pengurangan' ? state.penalties : state.scores[tabKey];
-      const res = await C.apiCall({
+      await C.apiCall({
         action: 'saveTab',
         tingkat: state.tingkat,
         noUrut: state.currentNo,
@@ -449,10 +623,13 @@
         state.dirtyTabs.delete('pengurangan');
         renderPenalties();
       }
-      renderTabContent(tabKey);
-      recalcTotals();
+      if (tabKey === 'pengurangan') renderPenalties(); else renderScoreTab(tabKey);
+      recalcAndRenderSummary();
       syncCurrentToCache();
-      C.showToast(res.message);
+      C.showToast(markTanpaVafor
+        ? `Tanpa Vafor disimpan (${label} diisi 0 & pengurangan -100 aktif).`
+        : `Nilai ${label} berhasil disimpan.`
+      );
     } catch (e) {
       C.showToast(e.message, true);
     } finally {
@@ -462,49 +639,52 @@
 
   function handleTanpaVafor(tabKey) {
     if (!state.currentNo) return;
-    const judgeLabel = tabKey.toUpperCase();
-    if (!confirm(`Isi 0 pada seluruh item Vafor & Danpas untuk ${judgeLabel}, sekaligus mengisi pengurangan -100 di "Tidak melaksanakan varfor" (D57), lalu langsung simpan ke Spreadsheet?`)) {
+    const label = TAB_META[tabKey].short;
+    if (!confirm(`Isi 0 pada seluruh penilaian Vafor & Danpas untuk ${label}, sekaligus mengaktifkan pengurangan "Tidak melaksanakan varfor" (-100), lalu langsung simpan?`)) {
       return;
     }
-    TAB_DEF[tabKey].forEach(aspekKey => {
-      state.scores[tabKey][aspekKey] = state.scores[tabKey][aspekKey].map(() => 0);
+    TAB_META[tabKey].sections.forEach(s => {
+      state.scores[tabKey][s.key] = state.scores[tabKey][s.key].map(() => 0);
     });
     state.penalties.UMUM.u8 = -100;
-    renderTabContent(tabKey);
+    renderScoreTab(tabKey);
     renderPenalties();
-    recalcTotals();
+    recalcAndRenderSummary();
     handleSaveTab(tabKey, true);
   }
 
   async function handleSaveAll() {
     if (!state.currentNo) return;
-    const c1 = C.normalizeTime(document.getElementById('inputTimer1').value);
-    const c2 = C.normalizeTime(document.getElementById('inputTimer2').value);
+    const c1 = C.normalizeTime(document.getElementById('inputTimerPbb').value);
+    const c2 = C.normalizeTime(document.getElementById('inputTimerVafor').value);
     if (!c1.ok || !c2.ok) {
-      C.showToast('Format waktu di header belum valid.', true);
+      C.showToast('Format Timer PBB atau Timer Vafor belum valid.', true);
       return;
     }
-    state.waktu1 = c1.value;
-    state.waktu2 = c2.value;
+    if (!confirm(`Simpan seluruh 6 form nilai & waktu untuk No. Urut ${state.currentNo} - ${getSchoolName()}?`)) {
+      return;
+    }
+    state.waktuPbb = c1.value;
+    state.waktuVafor = c2.value;
 
-    C.setLoading(true, 'Menyimpan seluruh nilai ke Spreadsheet...');
+    C.setLoading(true, 'Menyimpan seluruh 6 form nilai...');
     try {
-      const res = await C.apiCall({
+      await C.apiCall({
         action: 'saveAllScores',
         tingkat: state.tingkat,
         noUrut: state.currentNo,
         payload: {
-          waktu1: state.waktu1,
-          waktu2: state.waktu2,
+          waktu1: state.waktuPbb,
+          waktu2: state.waktuVafor,
           scores: state.scores,
           penalties: state.penalties
         }
       });
       state.dirtyTabs.clear();
       ALL_FORM_KEYS.forEach(k => { state.lockedTabs[k] = true; });
-      renderAll();
+      renderAllTabs();
       syncCurrentToCache();
-      C.showToast(res.message);
+      C.showToast(`Seluruh 6 form nilai No. Urut ${state.currentNo} berhasil disimpan.`);
     } catch (e) {
       C.showToast(e.message, true);
     } finally {
@@ -514,7 +694,7 @@
 
   async function handleExportPdf() {
     if (!state.currentNo) return;
-    if (state.dirtyTabs.size > 0 && !confirm('Ada perubahan belum disimpan ke Spreadsheet. Tetap cetak PDF sesuai isi Spreadsheet saat ini?')) {
+    if (state.dirtyTabs.size > 0 && !confirm('Ada perubahan belum disimpan. Tetap cetak PDF dari data terakhir yang tersimpan?')) {
       return;
     }
     C.setLoading(true, 'Menyiapkan PDF ukuran F4...');
@@ -544,14 +724,18 @@
     }
   }
 
-  function stepParticipant(delta) {
-    const idx = state.participants.findIndex(p => p.no === state.currentNo);
-    const next = state.participants[idx + delta];
-    if (!next) return;
-    if (state.dirtyTabs.size > 0 && !confirm('Ada perubahan yang belum disimpan. Pindah peserta?')) return;
-    state.currentNo = next.no;
-    document.getElementById('selectPeserta').value = String(next.no);
-    loadParticipant(next.no, false);
+  function unlockTab(tabKey) {
+    if (!ALL_FORM_KEYS.includes(tabKey)) return;
+    state.lockedTabs[tabKey] = false;
+    if (tabKey === 'pengurangan') renderPenalties(); else renderScoreTab(tabKey);
+    recalcAndRenderSummary();
+  }
+
+  function switchTab(tabKey) {
+    state.activeTab = tabKey;
+    document.querySelectorAll('.rk-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
+    document.querySelectorAll('.rk-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabKey}`));
+    updateFooter();
   }
 
   function selectScore(tabKey, aspekKey, idx, val) {
@@ -559,24 +743,23 @@
     const cur = state.scores[tabKey][aspekKey][idx];
     state.scores[tabKey][aspekKey][idx] = cur === val ? null : val;
     state.dirtyTabs.add(tabKey);
-    renderRubricSection(tabKey, aspekKey);
-    recalcTotals();
+    renderScoreTab(tabKey);
+    recalcAndRenderSummary();
   }
 
-  function switchTab(tabKey) {
-    state.activeTab = tabKey;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabKey}`));
+  function stepParticipant(delta) {
+    const idx = state.participants.findIndex(p => p.no === state.currentNo);
+    const next = state.participants[idx + delta];
+    if (!next) return;
+    if (state.dirtyTabs.size > 0 && !confirm('Ada perubahan belum disimpan. Pindah peserta?')) return;
+    state.currentNo = next.no;
+    document.getElementById('selectPeserta').value = String(next.no);
+    loadParticipant(next.no, false);
   }
 
   /* ==================== INIT & EVENTS ==================== */
   document.addEventListener('DOMContentLoaded', () => {
-    const parityText = session.parity === 'odd'
-      ? 'MODE REKAP GANJIL • Nomor Urut Ganjil'
-      : (session.parity === 'even' ? 'MODE REKAP GENAP • Nomor Urut Genap' : 'MODE REKAP LENGKAP');
-    document.getElementById('parityLabel').textContent = parityText;
-    document.getElementById('operatorBadge').textContent = session.user || session.role;
-
+    renderHero();
     loadParticipants();
 
     document.getElementById('btnLogout').addEventListener('click', () => {
@@ -584,13 +767,14 @@
       C.logout();
     });
 
-    document.getElementById('selectTingkat').addEventListener('change', (e) => {
-      if (state.dirtyTabs.size > 0 && !confirm('Perubahan belum disimpan akan hilang. Ganti tingkatan?')) {
-        e.target.value = state.tingkat;
-        return;
-      }
-      state.tingkat = e.target.value;
-      loadParticipants();
+    document.querySelectorAll('#tingkatSwitch .rk-seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTingkat = btn.dataset.tingkat;
+        if (targetTingkat === state.tingkat) return;
+        if (state.dirtyTabs.size > 0 && !confirm('Perubahan belum disimpan akan hilang. Ganti tingkatan?')) return;
+        state.tingkat = targetTingkat;
+        loadParticipants();
+      });
     });
 
     document.getElementById('selectPeserta').addEventListener('change', (e) => {
@@ -610,68 +794,67 @@
       if (state.currentNo) loadParticipant(state.currentNo, true);
     });
 
-    ['inputTimer1', 'inputTimer2'].forEach((id, i) => {
-      const el = document.getElementById(id);
-      el.addEventListener('input', () => {
-        if (i === 0) state.waktu1 = el.value; else state.waktu2 = el.value;
-        updateTimerUI();
-      });
+    document.getElementById('inputTimerPbb').addEventListener('input', (e) => {
+      state.waktuPbb = e.target.value;
+      updateTimerUI();
     });
+    document.getElementById('inputTimerVafor').addEventListener('input', (e) => {
+      state.waktuVafor = e.target.value;
+      updateTimerUI();
+    });
+    document.getElementById('btnSaveTime').addEventListener('click', handleSaveTime);
 
-    document.getElementById('btnSaveTimeHeader').addEventListener('click', handleSaveTimeHeader);
-    document.getElementById('btnPrintPdfHeader').addEventListener('click', handleExportPdf);
+    document.getElementById('btnPrintPdfTop').addEventListener('click', handleExportPdf);
     document.getElementById('btnPrintPdfRekap').addEventListener('click', handleExportPdf);
-    document.getElementById('btnSaveAllRekap').addEventListener('click', handleSaveAll);
-    document.getElementById('btnSaveAllFooter').addEventListener('click', handleSaveAll);
+    document.getElementById('footerBtnPdf').addEventListener('click', handleExportPdf);
 
-    // Tab buttons
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    document.getElementById('btnSaveAllRekap').addEventListener('click', handleSaveAll);
+    document.getElementById('footerBtnSaveAll').addEventListener('click', handleSaveAll);
+
+    document.getElementById('footerBtnSave').addEventListener('click', () => handleSaveTab(state.activeTab, false));
+    document.getElementById('footerBtnUnlock').addEventListener('click', () => unlockTab(state.activeTab));
+
+    document.querySelectorAll('.rk-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // Save per tab
     ALL_FORM_KEYS.forEach(k => {
-      const btn = document.getElementById(`btnSave-${k}`);
-      if (btn) btn.addEventListener('click', () => handleSaveTab(k, false));
+      const sBtn = document.getElementById(`btnSave-${k}`);
+      if (sBtn) sBtn.addEventListener('click', () => handleSaveTab(k, false));
     });
 
-    // Tanpa Vafor per juri
     document.getElementById('btnTanpaVafor-j3').addEventListener('click', () => handleTanpaVafor('j3'));
     document.getElementById('btnTanpaVafor-j4').addEventListener('click', () => handleTanpaVafor('j4'));
 
-    // Unlock button
     document.addEventListener('click', (e) => {
-      const ulk = e.target.closest('[data-unlock]');
-      if (ulk) {
-        const k = ulk.dataset.unlock;
-        state.lockedTabs[k] = false;
-        renderTabContent(k);
-        renderHero();
-        return;
-      }
+      const jump = e.target.closest('[data-jump-tab]');
+      if (jump) { switchTab(jump.dataset.jumpTab); return; }
 
-      const cap = e.target.closest('.cap-btn');
+      const ulk = e.target.closest('[data-unlock]');
+      if (ulk) { unlockTab(ulk.dataset.unlock); return; }
+
+      const cap = e.target.closest('.rk-cap');
       if (cap) {
         const { tab, aspek, idx, val } = cap.dataset;
         selectScore(tab, aspek, Number(idx), Number(val));
-        const card = document.querySelector(`.rubric-card[data-card-tab="${tab}"][data-card-aspek="${aspek}"][data-card-idx="${idx}"]`);
-        if (card) card.focus();
+        const row = document.querySelector(`.rk-row[data-row-tab="${tab}"][data-row-aspek="${aspek}"][data-row-idx="${idx}"]`);
+        if (row) row.focus();
         return;
       }
 
-      const pre = e.target.closest('.preset-btn');
+      const pre = e.target.closest('.rk-preset');
       if (pre) {
         if (state.lockedTabs.pengurangan) return;
         const { group, id, rate, qty } = pre.dataset;
         state.penalties[group][id] = Number(qty) * Number(rate);
         state.dirtyTabs.add('pengurangan');
         renderPenalties();
-        recalcTotals();
+        recalcAndRenderSummary();
       }
     });
 
     document.addEventListener('input', (e) => {
-      const inp = e.target.closest('.pen-qty');
+      const inp = e.target.closest('.rk-pen-qty');
       if (!inp || state.lockedTabs.pengurangan) return;
       const { group, id, rate } = inp.dataset;
       const qty = Math.max(0, parseInt(inp.value, 10) || 0);
@@ -682,12 +865,12 @@
       const row = document.getElementById(`pen-row-${id}`);
       if (box) box.textContent = String(total);
       if (row) row.classList.toggle('active-pen', total < 0);
-      recalcTotals();
+      recalcAndRenderSummary();
     });
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts cepat
     document.addEventListener('focusin', (e) => {
-      if (e.target.closest('.rubric-card')) state.keyBuf = '';
+      if (e.target.closest('.rk-row')) state.keyBuf = '';
     });
 
     document.addEventListener('keydown', (e) => {
@@ -699,11 +882,11 @@
         return;
       }
 
-      const card = document.activeElement && document.activeElement.closest('.rubric-card');
-      if (!card) return;
-      const { cardTab, cardAspek, cardIdx } = card.dataset;
-      if (state.lockedTabs[cardTab]) return;
-      const opts = C.RUBRIC[cardAspek][Number(cardIdx)].options;
+      const row = document.activeElement && document.activeElement.closest('.rk-row');
+      if (!row) return;
+      const { rowTab, rowAspek, rowIdx } = row.dataset;
+      if (state.lockedTabs[rowTab]) return;
+      const opts = C.RUBRIC[rowAspek][Number(rowIdx)].options;
 
       if (e.key >= '0' && e.key <= '9') {
         state.keyBuf = (state.keyBuf + e.key).slice(-2);
@@ -711,28 +894,30 @@
         e.preventDefault();
         const typed = Number(state.keyBuf);
         state.keyBuf = '';
-        if (opts.includes(typed)) {
-          selectScore(cardTab, cardAspek, Number(cardIdx), typed);
-          const cards = Array.from(document.querySelectorAll(`#panel-${cardTab} .rubric-card`));
-          const next = cards[cards.findIndex(c => c.dataset.cardAspek === cardAspek && c.dataset.cardIdx === cardIdx) + 1];
+        if (typed === 0 || opts.includes(typed)) {
+          selectScore(rowTab, rowAspek, Number(rowIdx), typed);
+          const rows = Array.from(document.querySelectorAll(`#panel-${rowTab} .rk-row`));
+          const curPos = rows.findIndex(r => r.dataset.rowAspek === rowAspek && r.dataset.rowIdx === rowIdx);
+          const next = rows[curPos + 1];
           if (next) { next.focus(); next.scrollIntoView({ block: 'nearest' }); }
         } else {
-          C.showToast(`Angka ${typed} tidak ada di opsi (${opts.join(', ')})`, true);
+          C.showToast(`Angka ${typed} tidak tersedia (pilihan: 0 atau ${opts.join(', ')})`, true);
         }
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        const cards = Array.from(document.querySelectorAll(`#panel-${cardTab} .rubric-card`));
-        const curPos = cards.findIndex(c => c.dataset.cardAspek === cardAspek && c.dataset.cardIdx === cardIdx);
-        const target = cards[curPos + (e.key === 'ArrowDown' ? 1 : -1)];
+        const rows = Array.from(document.querySelectorAll(`#panel-${rowTab} .rk-row`));
+        const curPos = rows.findIndex(r => r.dataset.rowAspek === rowAspek && r.dataset.rowIdx === rowIdx);
+        const target = rows[curPos + (e.key === 'ArrowDown' ? 1 : -1)];
         if (target) { target.focus(); target.scrollIntoView({ block: 'nearest' }); }
       } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        const curVal = state.scores[cardTab][cardAspek][Number(cardIdx)];
-        let idxOpt = opts.indexOf(curVal);
-        if (idxOpt === -1) idxOpt = e.key === 'ArrowRight' ? 0 : opts.length - 1;
-        else idxOpt = Math.max(0, Math.min(opts.length - 1, idxOpt + (e.key === 'ArrowRight' ? 1 : -1)));
-        selectScore(cardTab, cardAspek, Number(cardIdx), opts[idxOpt]);
-        const same = document.querySelector(`.rubric-card[data-card-tab="${cardTab}"][data-card-aspek="${cardAspek}"][data-card-idx="${cardIdx}"]`);
+        const navOpts = [0].concat(opts);
+        const curVal = state.scores[rowTab][rowAspek][Number(rowIdx)];
+        let idxOpt = navOpts.indexOf(curVal);
+        if (idxOpt === -1) idxOpt = e.key === 'ArrowRight' ? 1 : navOpts.length - 1;
+        else idxOpt = Math.max(0, Math.min(navOpts.length - 1, idxOpt + (e.key === 'ArrowRight' ? 1 : -1)));
+        selectScore(rowTab, rowAspek, Number(rowIdx), navOpts[idxOpt]);
+        const same = document.querySelector(`.rk-row[data-row-tab="${rowTab}"][data-row-aspek="${rowAspek}"][data-row-idx="${rowIdx}"]`);
         if (same) same.focus();
       }
     });
