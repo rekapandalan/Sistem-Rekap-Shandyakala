@@ -4,7 +4,7 @@
  * WAJIB ganti GAS_WEBAPP_URL dengan URL /exec hasil Deploy dari WebApp.gs
  */
 window.APP_CONFIG = {
-  GAS_WEBAPP_URL: 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec',
+  GAS_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbwzBFzQ0Bo5Yyl6ht1L20NGb6rWhLY3xeLMnTTok0yzq_bkK6_zK5-qY_DMT5kYw0mRUw/exec',
   SESSION_KEY: 'sandhyakala_2026_session',
   MAX_TIME_SECONDS: 540, // 9:00
   OVERTIME_RATE: -10,    // -10 poin / detik
