@@ -1,77 +1,99 @@
 (function () {
   const C = window.APP_CONFIG;
 
-  // Jika sesi masih tersimpan, langsung arahkan sesuai role
+  // Jika sesi masih tersimpan (dan bukan checker), langsung arahkan sesuai role
   const existing = C.getSession();
   if (existing && existing.route) {
-    window.location.replace(existing.route);
-    return;
-  }
-
-  async function loadUsers() {
-    const sel = document.getElementById('selectUser');
-    const err = document.getElementById('loginError');
-    err.classList.add('hidden');
-    sel.innerHTML = '<option value="">Memuat daftar akun...</option>';
-
-    try {
-      const res = await C.apiCall({ action: 'getLoginUsers' });
-      const users = res.users || [];
-      if (users.length === 0) {
-        sel.innerHTML = '<option value="">(Sheet SISTEM kosong)</option>';
-        return;
-      }
-      sel.innerHTML =
-        '<option value="">-- Pilih Akun Operator --</option>' +
-        users.map(u => {
-          const suffix = u.role && u.role !== u.user ? ` (${C.esc(u.role)})` : '';
-          return `<option value="${C.esc(u.user)}">${C.esc(u.user)}${suffix}</option>`;
-        }).join('');
-    } catch (e) {
-      sel.innerHTML = '<option value="">Gagal memuat akun</option>';
-      err.textContent = e.message;
-      err.classList.remove('hidden');
+    if (existing.route === 'checker.html') {
+      localStorage.removeItem(C.SESSION_KEY);
+    } else {
+      window.location.replace(existing.route);
+      return;
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    loadUsers();
+    const form = document.getElementById('loginForm');
+    const roleSelect = document.getElementById('roleSelect');
+    const passInput = document.getElementById('passwordInput');
+    const toggleBtn = document.getElementById('togglePasswordBtn');
+    const eyeOpen = document.getElementById('eyeOpenIcon');
+    const eyeClosed = document.getElementById('eyeClosedIcon');
+    const errBox = document.getElementById('loginError');
+    const submitBtn = document.getElementById('loginSubmitBtn');
+    const spinner = document.getElementById('loginSpinner');
+    const btnText = document.getElementById('loginBtnText');
 
-    document.getElementById('btnRefreshUsers').addEventListener('click', loadUsers);
+    function showError(msg) {
+      if (!errBox) return;
+      errBox.textContent = msg;
+      errBox.classList.remove('hidden');
+    }
 
-    // Toggle lihat/sembunyikan password (memudahkan operator di HP)
-    const passInput = document.getElementById('loginPassword');
-    const btnEye = document.getElementById('btnTogglePass');
-    btnEye.addEventListener('click', () => {
-      const isHidden = passInput.type === 'password';
-      passInput.type = isHidden ? 'text' : 'password';
-      btnEye.textContent = isHidden ? 'Tutup' : 'Lihat';
-    });
+    function hideError() {
+      if (!errBox) return;
+      errBox.textContent = '';
+      errBox.classList.add('hidden');
+    }
 
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const user = document.getElementById('selectUser').value;
-      const password = passInput.value.trim();
-      const err = document.getElementById('loginError');
-      err.classList.add('hidden');
+    function setSubmitting(loading) {
+      submitBtn.disabled = loading;
+      spinner.classList.toggle('hidden', !loading);
+      btnText.textContent = loading ? 'Memverifikasi...' : 'Masuk';
+    }
 
-      if (!user) {
-        err.textContent = 'Silakan pilih akun operator terlebih dahulu.';
-        err.classList.remove('hidden');
-        return;
-      }
+    // Toggle lihat / sembunyikan password
+    if (toggleBtn && passInput) {
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = passInput.type === 'password';
+        passInput.type = isHidden ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-pressed', String(isHidden));
+        toggleBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+        if (eyeOpen && eyeClosed) {
+          eyeOpen.classList.toggle('hidden', isHidden);
+          eyeClosed.classList.toggle('hidden', !isHidden);
+        }
+      });
+    }
 
-      C.setLoading(true, 'Memverifikasi akun...');
-      try {
-        const res = await C.apiCall({ action: 'login', user, password });
-        localStorage.setItem(C.SESSION_KEY, JSON.stringify(res.session));
-        window.location.replace(res.session.route || 'timer.html');
-      } catch (ex) {
-        err.textContent = ex.message;
-        err.classList.remove('hidden');
-      } finally {
-        C.setLoading(false);
-      }
-    });
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideError();
+
+        const user = (roleSelect.value || '').trim();
+        const password = (passInput.value || '').trim();
+
+        if (!user) {
+          showError('Silakan pilih role terlebih dahulu.');
+          roleSelect.focus();
+          return;
+        }
+
+        if (!password) {
+          showError('Silakan masukkan password terlebih dahulu.');
+          passInput.focus();
+          return;
+        }
+
+        setSubmitting(true);
+        try {
+          const res = await C.apiCall({ action: 'login', user, password });
+          const session = res.session || {};
+          let targetRoute = session.route || (user === 'Timer' ? 'timer.html' : 'rekap.html');
+
+          if (targetRoute === 'checker.html') {
+            throw new Error('Role checker sudah dinonaktifkan.');
+          }
+
+          localStorage.setItem(C.SESSION_KEY, JSON.stringify(session));
+          window.location.replace(targetRoute);
+        } catch (ex) {
+          showError(ex.message || 'Login gagal. Periksa role dan password.');
+        } finally {
+          setSubmitting(false);
+        }
+      });
+    }
   });
 })();
