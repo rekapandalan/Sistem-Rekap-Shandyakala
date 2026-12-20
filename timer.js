@@ -3,17 +3,29 @@
   const session = C.requireSession(['timer.html']);
   if (!session) return;
 
-  const SW_STORE_KEY = 'sandhyakala_sw_state_v1_' + (session.user || 'timer');
-  const HIST_STORE_KEY = 'sandhyakala_timer_hist_v1_' + (session.user || 'timer');
+  function detectSlotFromSession(s) {
+    if (s.timerSlot === 'both') return { slot: 1, canSwitch: true };
+    if (s.timerSlot === 2) return { slot: 2, canSwitch: false };
+    if (s.timerSlot === 1) return { slot: 1, canSwitch: false };
+    const text = `${s.user || ''} ${s.role || ''}`.toLowerCase();
+    if (text.includes('vafor')) return { slot: 2, canSwitch: false };
+    if (text.includes('pbb')) return { slot: 1, canSwitch: false };
+    return { slot: 1, canSwitch: true };
+  }
+
+  const slotInfo = detectSlotFromSession(session);
+  const SW_STORE_KEY = 'sandhyakala_sw_state_v2_' + (session.user || 'timer');
 
   const state = {
+    view: 'list', // 'list' | 'stopwatch'
     tingkat: 'SMP/MTs',
     parityFilter: 'all',
     allParticipants: [],
     filteredParticipants: [],
+    savedMap: {}, // key: `${tingkat}_${no}_${slot}` -> waktu string
     currentNo: null,
-    activeSlot: session.timerSlot === 2 ? 2 : 1, // 1 = G6 (PBB), 2 = G7 (Vafor)
-    canSwitchSlot: session.timerSlot === 'both',
+    activeSlot: slotInfo.slot, // 1 = G6 (PBB), 2 = G7 (Vafor)
+    canSwitchSlot: slotInfo.canSwitch,
     sheetData: {
       waktu1: '0:00',
       waktu1Filled: false,
@@ -35,8 +47,8 @@
   /* ==================== HELPERS ==================== */
   function getSlotMeta(slot) {
     return slot === 2
-      ? { label: 'Timer 2 — Vafor (Sel G7)', cell: 'G7', short: 'Vafor' }
-      : { label: 'Timer 1 — PBB (Sel G6)', cell: 'G6', short: 'PBB' };
+      ? { badge: 'VAFOR', title: 'TIMER VAFOR • SANDHYAKALA', sub: 'Target Sel G7', cell: 'G7', short: 'Timer Vafor' }
+      : { badge: 'PBB', title: 'TIMER PBB • SANDHYAKALA', sub: 'Target Sel G6', cell: 'G6', short: 'Timer PBB' };
   }
 
   function getElapsedMs() {
@@ -64,41 +76,23 @@
     }));
   }
 
-  function restoreSwIfAny() {
-    try {
-      const raw = localStorage.getItem(SW_STORE_KEY);
-      if (!raw) return null;
-      const saved = JSON.parse(raw);
-      if (saved && (saved.running || saved.elapsedMs > 0)) {
-        state.sw.running = Boolean(saved.running);
-        state.sw.startedAt = Number(saved.startedAt) || Date.now();
-        state.sw.elapsedMs = Number(saved.elapsedMs) || 0;
-        if (state.canSwitchSlot && (saved.activeSlot === 1 || saved.activeSlot === 2)) {
-          state.activeSlot = saved.activeSlot;
-        }
-        return saved;
-      }
-    } catch (_) {}
-    return null;
-  }
-
   function clearPersistedSw() {
     localStorage.removeItem(SW_STORE_KEY);
   }
 
-  /* ==================== WAKE LOCK (HP TETAP MENYALA) ==================== */
+  function hasUnsavedSw() {
+    return state.sw.running || state.sw.elapsedMs >= 1000;
+  }
+
+  /* ==================== WAKE LOCK ==================== */
   async function requestWakeLock() {
     const info = document.getElementById('wakeLockStatus');
     if (!('wakeLock' in navigator)) return;
     try {
       state.wakeLock = await navigator.wakeLock.request('screen');
       if (info) info.textContent = 'Layar dijaga tetap menyala selama stopwatch berjalan.';
-      state.wakeLock.addEventListener('release', () => {
-        state.wakeLock = null;
-      });
-    } catch (_) {
-      // Abaikan jika browser/mode hemat daya menolak
-    }
+      state.wakeLock.addEventListener('release', () => { state.wakeLock = null; });
+    } catch (_) {}
   }
 
   async function releaseWakeLock() {
@@ -107,32 +101,86 @@
       state.wakeLock = null;
     }
     const info = document.getElementById('wakeLockStatus');
-    if (info) info.textContent = 'Tip: Tekan Spasi di keyboard/laptop untuk Mulai/Jeda.';
+    if (info) info.textContent = 'Spasi di laptop: Mulai / Jeda';
   }
 
-  /* ==================== RENDER STOPWATCH & PREVIEW ==================== */
-  function renderSlotLabels() {
-    const meta = getSlotMeta(state.activeSlot);
-    document.getElementById('swTitle').textContent = meta.label.toUpperCase();
-    document.getElementById('btnSaveStopwatch').textContent = `Simpan Waktu Stopwatch ke ${meta.cell}`;
-    document.getElementById('timerRoleSub').textContent = `Target: ${meta.label}`;
+  /* ==================== VIEW SWITCHING ==================== */
+  function showView(viewName) {
+    state.view = viewName;
+    document.getElementById('listView').classList.toggle('hidden', viewName !== 'list');
+    document.getElementById('stopwatchView').classList.toggle('hidden', viewName !== 'stopwatch');
+  }
 
+  function renderHeaderSlot() {
+    const meta = getSlotMeta(state.activeSlot);
+    const badge = document.getElementById('slotBadge');
+    badge.textContent = meta.badge;
+    badge.classList.toggle('vafor', state.activeSlot === 2);
+
+    document.getElementById('topbarTitle').textContent = meta.title;
+    document.getElementById('topbarSub').textContent = `${meta.sub} • ${session.user || session.role}`;
+
+    const switcher = document.getElementById('slotSwitcher');
     if (state.canSwitchSlot) {
-      document.getElementById('slotSwitcher').classList.remove('hidden');
+      switcher.classList.remove('hidden');
       document.getElementById('btnSlot1').classList.toggle('active', state.activeSlot === 1);
       document.getElementById('btnSlot2').classList.toggle('active', state.activeSlot === 2);
+    } else {
+      switcher.classList.add('hidden');
     }
+
+    document.getElementById('swMetaLine').textContent = `${state.tingkat} • ${meta.short} (${meta.cell})`;
   }
 
+  /* ==================== RENDER LIST NOMOR URUT ==================== */
+  function applyParityAndRenderGrid() {
+    if (state.parityFilter === 'odd') {
+      state.filteredParticipants = state.allParticipants.filter(p => p.no % 2 !== 0);
+    } else if (state.parityFilter === 'even') {
+      state.filteredParticipants = state.allParticipants.filter(p => p.no % 2 === 0);
+    } else {
+      state.filteredParticipants = state.allParticipants.slice();
+    }
+
+    document.getElementById('countInfo').textContent = `${state.filteredParticipants.length} peserta`;
+    const grid = document.getElementById('nomorGrid');
+
+    if (state.filteredParticipants.length === 0) {
+      grid.innerHTML = '<div class="nomor-empty">Tidak ada peserta pada filter ini.</div>';
+      return;
+    }
+
+    grid.innerHTML = state.filteredParticipants.map(p => {
+      const key = `${state.tingkat}_${p.no}_${state.activeSlot}`;
+      const savedVal = state.savedMap[key];
+      const cls = savedVal ? 'nomor-card saved' : 'nomor-card';
+      return `
+        <button type="button" class="${cls}" data-no="${p.no}">
+          <span class="nomor-num">${String(p.no).padStart(2, '0')}</span>
+          <span class="nomor-name">${C.esc(p.nama)}</span>
+          ${savedVal ? `<span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#34d399;font-weight:700;">${C.esc(savedVal)}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.nomor-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const no = parseInt(btn.dataset.no, 10);
+        if (!no) return;
+        openParticipantStopwatch(no);
+      });
+    });
+  }
+
+  /* ==================== RENDER STOPWATCH ==================== */
   function renderStopwatchFrame() {
     const ms = getElapsedMs();
     const totalSec = Math.floor(ms / 1000);
-    const tenths = Math.floor((ms % 1000) / 100);
+    const centi = String(Math.floor((ms % 1000) / 10)).padStart(2, '0');
 
-    const dispEl = document.getElementById('swDisplay');
-    dispEl.innerHTML = `${C.formatSeconds(totalSec)}<span class="sw-tenths">.${tenths}</span>`;
+    document.getElementById('swMainTime').textContent = C.formatSeconds(totalSec);
+    document.getElementById('swCenti').textContent = centi;
 
-    // Hitung estimasi akumulasi dengan waktu pasangan (G6 atau G7)
     const partnerStr = state.activeSlot === 1 ? state.sheetData.waktu2 : state.sheetData.waktu1;
     const partnerSec = C.parseSeconds(partnerStr);
     const currentDraftSec = ms > 0
@@ -141,28 +189,35 @@
 
     const estTotalSec = currentDraftSec + partnerSec;
     const overSec = Math.max(0, estTotalSec - C.MAX_TIME_SECONDS);
-    const limitBar = document.getElementById('swLimitInfo');
 
-    dispEl.classList.remove('warn', 'overtime');
-    limitBar.classList.remove('warn', 'overtime');
+    const ring = document.getElementById('swRing');
+    const digits = document.getElementById('swDigits');
+    const limitInfo = document.getElementById('swLimitInfo');
+
+    ring.classList.remove('running', 'warn', 'overtime');
+    digits.classList.remove('warn', 'overtime');
+    limitInfo.classList.remove('warn', 'overtime');
 
     if (overSec > 0) {
-      dispEl.classList.add('overtime');
-      limitBar.classList.add('overtime');
-      const estPen = overSec * C.OVERTIME_RATE;
-      limitBar.textContent = `Estimasi Total: ${C.formatSeconds(estTotalSec)} (+${overSec} dtk → penalti ${estPen})`;
+      ring.classList.add('overtime');
+      digits.classList.add('overtime');
+      limitInfo.classList.add('overtime');
+      limitInfo.textContent = `Total: ${C.formatSeconds(estTotalSec)} (+${overSec} dtk → penalti ${overSec * C.OVERTIME_RATE})`;
     } else if (estTotalSec >= C.MAX_TIME_SECONDS - 60) {
-      dispEl.classList.add('warn');
-      limitBar.classList.add('warn');
-      limitBar.textContent = `Estimasi Total: ${C.formatSeconds(estTotalSec)} / 9:00 (Mendekati batas)`;
+      ring.classList.add('warn');
+      digits.classList.add('warn');
+      limitInfo.classList.add('warn');
+      limitInfo.textContent = `Total: ${C.formatSeconds(estTotalSec)} / 9:00 (Mendekati batas)`;
     } else {
-      limitBar.textContent = `Estimasi Total: ${C.formatSeconds(estTotalSec)} / Batas 9:00`;
+      if (state.sw.running) ring.classList.add('running');
+      limitInfo.textContent = `Estimasi Total: ${C.formatSeconds(estTotalSec)} / Batas 9:00`;
     }
 
-    // Update tombol kontrol
-    document.getElementById('btnSwStart').classList.toggle('hidden', state.sw.running);
-    document.getElementById('btnSwStart').textContent = state.sw.elapsedMs > 0 ? 'Lanjut' : 'Mulai';
-    document.getElementById('btnSwPause').classList.toggle('hidden', !state.sw.running);
+    const toggleBtn = document.getElementById('btnSwToggle');
+    toggleBtn.classList.toggle('running', state.sw.running);
+    document.getElementById('iconPlay').classList.toggle('hidden', state.sw.running);
+    document.getElementById('iconPause').classList.toggle('hidden', !state.sw.running);
+
     document.getElementById('btnSaveStopwatch').disabled = ms < 1000 && !state.sw.running;
   }
 
@@ -170,9 +225,7 @@
     if (state.rafId) cancelAnimationFrame(state.rafId);
     const tick = () => {
       renderStopwatchFrame();
-      if (state.sw.running) {
-        state.rafId = requestAnimationFrame(tick);
-      }
+      if (state.sw.running) state.rafId = requestAnimationFrame(tick);
     };
     state.rafId = requestAnimationFrame(tick);
   }
@@ -180,24 +233,14 @@
   function renderSheetStats() {
     const d = state.sheetData;
     document.getElementById('statT1Val').textContent = d.waktu1 || '0:00';
-    document.getElementById('statT1State').textContent = d.waktu1Filled ? 'Tersimpan' : 'Belum diisi';
     document.getElementById('statT2Val').textContent = d.waktu2 || '0:00';
-    document.getElementById('statT2State').textContent = d.waktu2Filled ? 'Tersimpan' : 'Belum diisi';
     document.getElementById('statTotalVal').textContent = d.waktuTotal || '0:00';
-    document.getElementById('statPenaltyVal').textContent = `Penalti D43: ${d.autoTimePenalty || 0}`;
 
-    const totalSec = C.parseSeconds(d.waktuTotal);
-    const isOver = totalSec > C.MAX_TIME_SECONDS || (d.autoTimePenalty || 0) < 0;
-    document.getElementById('statTotalBox').classList.toggle('overtime', isOver);
-    document.getElementById('sheetStatusText').textContent = d.waktuStatus || (isOver ? 'Melebihi Batas' : 'Batas Max 9:00');
+    if (d.waktu1Filled) state.savedMap[`${state.tingkat}_${state.currentNo}_1`] = d.waktu1;
+    if (d.waktu2Filled) state.savedMap[`${state.tingkat}_${state.currentNo}_2`] = d.waktu2;
 
     const slotFilled = state.activeSlot === 1 ? d.waktu1Filled : d.waktu2Filled;
     const slotVal = state.activeSlot === 1 ? d.waktu1 : d.waktu2;
-    const chip = document.getElementById('heroSlotStatus');
-    chip.className = 'chip ' + (slotFilled ? 'ok' : 'warn');
-    chip.textContent = slotFilled ? `${getSlotMeta(state.activeSlot).cell}: ${slotVal}` : 'Belum Diisi';
-
-    // Isi input manual hanya jika sedang kosong / tidak fokus
     const manualEl = document.getElementById('inputManualTime');
     if (document.activeElement !== manualEl) {
       manualEl.value = slotFilled ? slotVal : '';
@@ -205,50 +248,7 @@
     renderStopwatchFrame();
   }
 
-  function renderHeroIdentity() {
-    document.getElementById('heroNo').textContent = state.currentNo ? String(state.currentNo).padStart(2, '0') : '-';
-    document.getElementById('heroSchool').textContent = state.currentNo ? getCurrentSchoolName() : 'Tidak ada peserta';
-    document.getElementById('heroTingkatChip').textContent = state.tingkat;
-  }
-
-  /* ==================== RIWAYAT LOKAL ==================== */
-  function loadHistory() {
-    try {
-      return JSON.parse(localStorage.getItem(HIST_STORE_KEY) || '[]');
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function pushHistory(entry) {
-    const list = loadHistory();
-    list.unshift(entry);
-    localStorage.setItem(HIST_STORE_KEY, JSON.stringify(list.slice(0, 5)));
-    renderHistory();
-  }
-
-  function renderHistory() {
-    const el = document.getElementById('historyList');
-    const list = loadHistory();
-    if (list.length === 0) {
-      el.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:6px 0;">Belum ada pengiriman waktu pada perangkat ini.</div>';
-      return;
-    }
-    el.innerHTML = list.map(item => `
-      <div class="history-item">
-        <div>
-          <strong>${String(item.no).padStart(2, '0')} - ${C.esc(item.sekolah)}</strong>
-          <div style="font-size:11px; color:var(--muted);">${C.esc(item.tingkat)} • ${C.esc(item.cell)} • ${C.esc(item.jam)}</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="history-time">${C.esc(item.saved)}</div>
-          <div style="font-size:10.5px; color:var(--muted);">Total: ${C.esc(item.total)}</div>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  /* ==================== STOPWATCH ACTIONS ==================== */
+  /* ==================== STOPWATCH CONTROLS ==================== */
   function swStart() {
     if (state.sw.running) return;
     state.sw.running = true;
@@ -278,40 +278,10 @@
     renderStopwatchFrame();
   }
 
-  function hasUnsavedSw() {
-    return state.sw.running || state.sw.elapsedMs >= 1000;
-  }
-
-  /* ==================== LOAD & SAVE KE SPREADSHEET ==================== */
-  function applyParityFilter(preferredNo = null) {
-    if (state.parityFilter === 'odd') {
-      state.filteredParticipants = state.allParticipants.filter(p => p.no % 2 !== 0);
-    } else if (state.parityFilter === 'even') {
-      state.filteredParticipants = state.allParticipants.filter(p => p.no % 2 === 0);
-    } else {
-      state.filteredParticipants = state.allParticipants.slice();
-    }
-
-    const sel = document.getElementById('selectPeserta');
-    if (state.filteredParticipants.length === 0) {
-      sel.innerHTML = '<option value="">(Tidak ada peserta)</option>';
-      state.currentNo = null;
-      renderHeroIdentity();
-      return;
-    }
-
-    sel.innerHTML = state.filteredParticipants
-      .map(p => `<option value="${p.no}">${String(p.no).padStart(2, '0')} - ${C.esc(p.nama)}</option>`)
-      .join('');
-
-    const found = preferredNo && state.filteredParticipants.some(p => p.no === Number(preferredNo));
-    state.currentNo = found ? Number(preferredNo) : state.filteredParticipants[0].no;
-    sel.value = String(state.currentNo);
-    renderHeroIdentity();
-  }
-
-  async function loadParticipants(preferredNo = null) {
-    C.setLoading(true, 'Memuat daftar peserta...');
+  /* ==================== API CALLS ==================== */
+  async function loadParticipants() {
+    const grid = document.getElementById('nomorGrid');
+    grid.innerHTML = '<div class="nomor-empty">Memuat daftar peserta...</div>';
     try {
       const res = await C.apiCall({
         action: 'getParticipants',
@@ -319,18 +289,21 @@
         parity: 'all'
       });
       state.allParticipants = res.participants || [];
-      applyParityFilter(preferredNo);
-      if (state.currentNo) {
-        await loadTimerData(state.currentNo);
-      }
+      applyParityAndRenderGrid();
     } catch (e) {
+      grid.innerHTML = `<div class="nomor-empty">${C.esc(e.message)}</div>`;
       C.showToast(e.message, true);
-    } finally {
-      C.setLoading(false);
     }
   }
 
-  async function loadTimerData(noUrut) {
+  async function openParticipantStopwatch(noUrut) {
+    state.currentNo = noUrut;
+    swReset(true);
+    document.getElementById('swNoBadge').textContent = String(noUrut).padStart(2, '0');
+    document.getElementById('swSchoolName').textContent = getCurrentSchoolName();
+    renderHeaderSlot();
+    showView('stopwatch');
+
     C.setLoading(true, `Membaca waktu No. ${noUrut}...`);
     try {
       const res = await C.apiCall({
@@ -339,7 +312,6 @@
         noUrut: noUrut
       });
       state.sheetData = res;
-      renderHeroIdentity();
       renderSheetStats();
     } catch (e) {
       C.showToast(e.message, true);
@@ -349,10 +321,7 @@
   }
 
   async function saveTimeValue(timeRaw, fromStopwatch = false) {
-    if (!state.currentNo) {
-      C.showToast('Pilih peserta terlebih dahulu.', true);
-      return;
-    }
+    if (!state.currentNo) return;
     const check = C.normalizeTime(timeRaw);
     if (!check.ok) {
       C.showToast(check.error, true);
@@ -367,7 +336,7 @@
 
     if (fromStopwatch && state.sw.running) swPause();
 
-    C.setLoading(true, `Menyimpan waktu ke ${meta.cell}...`);
+    C.setLoading(true, `Menyimpan ke ${meta.cell}...`);
     try {
       const payload = {
         action: 'saveTimer',
@@ -382,21 +351,12 @@
 
       const res = await C.apiCall(payload);
       state.sheetData = res;
-      document.getElementById('inputManualTime').value = check.value;
+      state.savedMap[`${state.tingkat}_${state.currentNo}_${state.activeSlot}`] = check.value;
       if (fromStopwatch) swReset(true);
 
       renderSheetStats();
-      const now = new Date();
-      pushHistory({
-        no: state.currentNo,
-        sekolah,
-        tingkat: state.tingkat,
-        cell: meta.cell,
-        saved: check.value,
-        total: res.waktuTotal,
-        jam: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')
-      });
-      C.showToast(res.message);
+      applyParityAndRenderGrid();
+      C.showToast(res.message || `Waktu ${check.value} tersimpan ke ${meta.cell}.`);
     } catch (e) {
       C.showToast(e.message, true);
     } finally {
@@ -404,47 +364,33 @@
     }
   }
 
-  function stepParticipant(delta) {
-    const idx = state.filteredParticipants.findIndex(p => p.no === state.currentNo);
-    const next = state.filteredParticipants[idx + delta];
-    if (!next) return;
-    if (hasUnsavedSw() && !confirm('Stopwatch masih berisi waktu yang belum disimpan. Pindah peserta dan reset?')) {
-      return;
-    }
-    swReset(true);
-    state.currentNo = next.no;
-    document.getElementById('selectPeserta').value = String(next.no);
-    loadTimerData(next.no);
-  }
-
   /* ==================== INIT & EVENTS ==================== */
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('operatorBadge').textContent = session.user || session.role;
-    renderSlotLabels();
-    renderHistory();
+    renderHeaderSlot();
+    showView('list');
+    loadParticipants();
 
-    // Pulihkan stopwatch bila halaman tidak sengaja ter-refresh
-    const restored = restoreSwIfAny();
-    if (restored && restored.tingkat) {
-      state.tingkat = restored.tingkat;
-      document.getElementById('selectTingkat').value = state.tingkat;
-    }
-
-    loadParticipants(restored ? restored.noUrut : null).then(() => {
-      if (state.sw.running) {
-        requestWakeLock();
-        startTickLoop();
-      } else {
-        renderStopwatchFrame();
-      }
+    document.querySelectorAll('.tingkat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tingkat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tingkat = btn.dataset.tingkat;
+        loadParticipants();
+      });
     });
 
-    // Re-acquire Wake Lock jika tab dibuka kembali saat stopwatch berjalan
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.sw.running) {
-        requestWakeLock();
-        renderStopwatchFrame();
-      }
+    document.querySelectorAll('#parityGroup .dark-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#parityGroup .dark-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.parityFilter = btn.dataset.parity;
+        applyParityAndRenderGrid();
+      });
+    });
+
+    document.getElementById('btnReloadTop').addEventListener('click', () => {
+      if (state.view === 'list') loadParticipants();
+      else if (state.currentNo) openParticipantStopwatch(state.currentNo);
     });
 
     document.getElementById('btnLogout').addEventListener('click', () => {
@@ -454,90 +400,54 @@
       C.logout();
     });
 
-    document.getElementById('selectTingkat').addEventListener('change', (e) => {
-      if (hasUnsavedSw() && !confirm('Stopwatch belum disimpan. Ganti tingkatan dan reset stopwatch?')) {
-        e.target.value = state.tingkat;
-        return;
-      }
+    document.getElementById('btnBackToList').addEventListener('click', () => {
+      if (hasUnsavedSw() && !confirm('Stopwatch belum disimpan. Kembali ke daftar nomor urut?')) return;
       swReset(true);
-      state.tingkat = e.target.value;
-      loadParticipants();
+      showView('list');
     });
 
-    document.querySelectorAll('.parity-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (hasUnsavedSw() && !confirm('Stopwatch belum disimpan. Ganti filter peserta?')) return;
-        document.querySelectorAll('.parity-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.parityFilter = btn.dataset.parity;
-        const prevNo = state.currentNo;
-        applyParityFilter(prevNo);
-        if (state.currentNo && state.currentNo !== prevNo) {
-          swReset(true);
-          loadTimerData(state.currentNo);
-        }
-      });
-    });
-
-    document.getElementById('selectPeserta').addEventListener('change', (e) => {
-      const nextNo = parseInt(e.target.value, 10);
-      if (!nextNo) return;
-      if (hasUnsavedSw() && !confirm('Stopwatch belum disimpan. Ganti peserta dan reset?')) {
-        e.target.value = String(state.currentNo);
-        return;
-      }
-      swReset(true);
-      state.currentNo = nextNo;
-      loadTimerData(nextNo);
-    });
-
-    document.getElementById('btnPrevPeserta').addEventListener('click', () => stepParticipant(-1));
-    document.getElementById('btnNextPeserta').addEventListener('click', () => stepParticipant(1));
-    document.getElementById('btnReloadPeserta').addEventListener('click', () => {
-      if (state.currentNo) loadTimerData(state.currentNo);
-    });
-
-    // Slot switcher (hanya aktif untuk akun Timer umum)
     if (state.canSwitchSlot) {
       document.getElementById('btnSlot1').addEventListener('click', () => {
         state.activeSlot = 1;
-        renderSlotLabels();
+        renderHeaderSlot();
         renderSheetStats();
       });
       document.getElementById('btnSlot2').addEventListener('click', () => {
         state.activeSlot = 2;
-        renderSlotLabels();
+        renderHeaderSlot();
         renderSheetStats();
       });
     }
 
-    // Stopwatch controls
-    document.getElementById('btnSwStart').addEventListener('click', swStart);
-    document.getElementById('btnSwPause').addEventListener('click', swPause);
+    document.getElementById('btnSwToggle').addEventListener('click', () => {
+      if (state.sw.running) swPause();
+      else swStart();
+    });
+
     document.getElementById('btnSwReset').addEventListener('click', () => swReset(false));
     document.getElementById('btnSaveStopwatch').addEventListener('click', () => {
       saveTimeValue(getSwTimeStr(), true);
     });
 
-    // Simpan waktu manual
     document.getElementById('btnSaveManual').addEventListener('click', () => {
       saveTimeValue(document.getElementById('inputManualTime').value, false);
     });
 
-    document.getElementById('btnClearHistory').addEventListener('click', () => {
-      if (!confirm('Hapus riwayat pengiriman lokal di perangkat ini? (Data Spreadsheet tetap aman)')) return;
-      localStorage.removeItem(HIST_STORE_KEY);
-      renderHistory();
-    });
-
-    // Shortcut spasi untuk Mulai/Jeda stopwatch
     document.addEventListener('keydown', (e) => {
+      if (state.view !== 'stopwatch') return;
       const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
       if (e.code === 'Space') {
         e.preventDefault();
         if (state.sw.running) swPause();
         else swStart();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.sw.running) {
+        requestWakeLock();
+        renderStopwatchFrame();
       }
     });
   });
