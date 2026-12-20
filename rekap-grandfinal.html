@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Nilai Grand Final — LPBB Sandhyakala 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e7e2d5;
+      --surface: #ffffff;
+      --border: #d6cbb3;
+      --text: #1c1917;
+      --muted: #78716c;
+
+      /* TEMA EMAS GRAND FINAL (DEFAULT / GANJIL) */
+      --hdr-bg: #1c1507;
+      --hdr-surface: rgba(251, 191, 36, 0.08);
+      --hdr-border: rgba(251, 191, 36, 0.28);
+      --sec-bg: #2e2108;
+
+      --dot-color: #fbbf24;
+      --dot-glow: rgba(251, 191, 36, 0.85);
+
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-dark: #78350f;
+      --accent-gold: #f59e0b;
+      --accent-soft: #fffbeb;
+      --accent-border: #fcd34d;
+      --accent-glow: rgba(217, 119, 6, 0.62);
+      --accent-glow-strong: rgba(251, 191, 36, 0.92);
+
+      --green: #059669;
+      --green-dark: #047857;
+      --green-soft: #ecfdf5;
+      --green-border: #86efac;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+
+      --subbar-h: 52px;
+    }
+
+    /* Variasi Emas Hangat/Perunggu untuk sesi Genap agar tetap mudah dibedakan */
+    body.theme-genap {
+      --hdr-bg: #18130a;
+      --sec-bg: #36260b;
+      --dot-color: #fcd34d;
+      --dot-glow: rgba(252, 211, 77, 0.85);
+      --accent: #a16207;
+      --accent-hover: #854d0e;
+      --accent-dark: #713f12;
+      --accent-soft: #fefce8;
+      --accent-border: #fde047;
+      --accent-glow: rgba(202, 138, 4, 0.62);
+      --accent-glow-strong: rgba(253, 224, 71, 0.92);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body { min-height: 100%; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.4;
+      padding-bottom: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== HEADER EMAS GRAND FINAL ==================== */
+    .rk-header {
+      background: linear-gradient(180deg, var(--hdr-bg) 0%, #120d04 100%);
+      color: #ffffff;
+      border-bottom: 2px solid rgba(251, 191, 36, 0.35);
+    }
+
+    body.theme-genap .rk-header {
+      background: linear-gradient(180deg, #1b1408 0%, #0f0b04 100%);
+    }
+
+    .rk-header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px 0;
+    }
+
+    .rk-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rk-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 245px;
+      flex: 1 1 260px;
+    }
+
+    @keyframes urutGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 12px var(--accent-glow),
+          0 0 22px rgba(251, 191, 36, 0.14),
+          inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+      50% {
+        box-shadow:
+          0 0 20px var(--accent-glow-strong),
+          0 0 36px var(--accent-glow),
+          inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      }
+    }
+
+    .rk-urut-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #f59e0b 0%, var(--accent) 55%, var(--accent-dark) 100%);
+      border: 1.5px solid rgba(254, 240, 138, 0.65);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: urutGlow 2.4s ease-in-out infinite;
+    }
+
+    .rk-urut-box small {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      opacity: 0.95;
+      line-height: 1;
+    }
+
+    .rk-urut-box strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.08;
+      margin-top: 2px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .rk-identity-info { min-width: 0; }
+
+    .rk-brand-inline {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      color: #fde68a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rk-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dot-color);
+      box-shadow: 0 0 8px var(--dot-glow);
+      flex-shrink: 0;
+    }
+
+    .rk-sub-brand {
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.65);
+      letter-spacing: 0;
+    }
+
+    .rk-school-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rk-status-line {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 1px;
+    }
+
+    .rk-status-line strong { color: #6ee7b7; }
+    .rk-status-line strong.warn { color: #fcd34d; }
+
+    .rk-timer-box {
+      background: var(--hdr-surface);
+      border: 1px solid var(--hdr-border);
+      border-radius: 12px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .rk-timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      color: #fde68a;
+    }
+
+    .rk-timer-status { color: #6ee7b7; font-weight: 700; letter-spacing: 0; }
+    .rk-timer-status.over { color: #fda4af; }
+
+    .rk-timer-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .rk-tfield {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 2px 7px;
+      min-width: 72px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rk-tfield span {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #78716c;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .rk-tfield input {
+      width: 54px;
+      border: none;
+      background: transparent;
+      color: #1c1917;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14.5px;
+      font-weight: 800;
+      outline: none;
+      line-height: 1.25;
+    }
+
+    .rk-tfield.total {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      min-width: 62px;
+      text-align: center;
+    }
+
+    .rk-tfield.total span,
+    .rk-tfield.total strong { color: var(--accent); }
+
+    .rk-tfield.total strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .rk-tfield.total.over { background: #ffe4e6; border-color: #fda4af; }
+    .rk-tfield.total.over span,
+    .rk-tfield.total.over strong { color: #be123c; }
+
+    .rk-timer-save {
+      height: 34px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #d97706 0%, var(--accent) 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rk-timer-save:hover { background: var(--accent-hover); }
+
+    .rk-nav-cluster {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .rk-util-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rk-seg {
+      display: inline-flex;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid var(--hdr-border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .rk-seg-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.8);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rk-seg-btn:hover { color: #ffffff; }
+    .rk-seg-btn.active {
+      background: linear-gradient(180deg, #f59e0b 0%, var(--accent) 100%);
+      color: #ffffff;
+    }
+
+    .rk-parity-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+
+    .rk-top-btn {
+      border: 1px solid var(--hdr-border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rk-top-btn:hover { background: rgba(251, 191, 36, 0.22); }
+
+    .rk-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .rk-select-peserta {
+      height: 34px;
+      min-width: 215px;
+      max-width: 265px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent-border);
+      background: #ffffff;
+      color: #1c1917;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    .rk-nav-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rk-nav-btn.icon {
+      width: 34px;
+      padding: 0;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      font-size: 15px;
+    }
+
+    .rk-nav-btn.icon:hover { background: rgba(251, 191, 36, 0.3); }
+    .rk-nav-btn.back { background: rgba(255, 255, 255, 0.65); color: #1c1917; }
+    .rk-nav-btn.back:hover { background: rgba(255, 255, 255, 0.9); }
+    .rk-nav-btn.next {
+      background: linear-gradient(180deg, #d97706 0%, var(--accent) 100%);
+      color: #ffffff;
+    }
+    .rk-nav-btn.next:hover { background: var(--accent-hover); }
+
+    .rk-tabs {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-top: 2px;
+    }
+
+    .rk-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex: 1 0 auto;
+      min-height: 37px;
+      padding: 7px 12px;
+      border: none;
+      border-radius: 9px 9px 0 0;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.85);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rk-tab-btn:hover:not(.active) {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fef3c7;
+    }
+
+    .rk-tab-btn.active {
+      background: #ffffff;
+      color: #78350f;
+      box-shadow: inset 0 3px 0 #f59e0b;
+    }
+
+    .rk-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .rk-tab-btn.active .rk-tab-badge { background: #fef3c7; color: #78350f; }
+    .rk-tab-badge.saved { background: #86efac !important; color: #065f46 !important; }
+
+    /* ==================== WORKSPACE & FROZEN SUBBAR ==================== */
+    .rk-workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: #ffffff;
+      min-height: calc(100vh - 140px);
+      box-shadow: 0 4px 18px rgba(28, 21, 7, 0.1);
+    }
+
+    .rk-panel { display: none; }
+    .rk-panel.active { display: block; }
+
+    .rk-sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(28, 21, 7, 0.08);
+    }
+
+    .rk-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 16px;
+      background: #ffffff;
+      border-bottom: 1.5px solid #d6cbb3;
+    }
+
+    .rk-subbar-left,
+    .rk-subbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rk-form-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.2px;
+    }
+
+    .rk-pill-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3.5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .rk-pill-stat.total {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+    }
+
+    .rk-pill-stat.saved {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: #065f46;
+    }
+
+    .rk-pill-stat.draft {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+    }
+
+    .rk-prog-track {
+      width: 118px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e7e2d5;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .rk-prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.2s ease;
+    }
+
+    .rk-prog-fill.draft { background: var(--accent-gold); }
+
+    .rk-keybuf-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #1c1507;
+      color: #fcd34d;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .rk-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 7.5px 15px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    }
+
+    .rk-btn:active:not(:disabled) { transform: scale(0.98); }
+    .rk-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .rk-btn-save { background: var(--green); color: #ffffff; }
+    .rk-btn-save:hover:not(:disabled) { background: var(--green-dark); }
+    .rk-btn-save.is-incomplete { background: #78716c; color: #ffffff; }
+    .rk-btn-save.is-incomplete:hover:not(:disabled) { background: #57534e; }
+
+    .rk-btn-reset {
+      background: #ffffff;
+      border: 1.5px solid #d6cbb3;
+      color: #57534e;
+    }
+
+    .rk-btn-reset:hover:not(:disabled) {
+      background: #fff1f2;
+      border-color: #fb7185;
+      color: #be123c;
+    }
+
+    .rk-btn-edit {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .rk-btn-edit:hover:not(:disabled) { background: #fde68a; }
+
+    .rk-btn-vafor0 {
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      color: #be123c;
+    }
+
+    .rk-btn-vafor0:hover:not(:disabled) { background: #ffe4e6; }
+
+    .rk-btn-accent {
+      background: linear-gradient(180deg, #d97706 0%, var(--accent) 100%);
+      color: #ffffff;
+    }
+    .rk-btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
+
+    /* ==================== FULL-GRID TABLE ==================== */
+    .rk-table-wrap { width: 100%; overflow: visible; }
+
+    .rk-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    .rk-table.cols-10 { min-width: 960px; }
+    .rk-table.cols-8  { min-width: 860px; }
+    .rk-table.cols-6  { min-width: 740px; }
+
+    .rk-table thead th {
+      position: sticky;
+      top: var(--subbar-h);
+      z-index: 20;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      text-align: center;
+      border-bottom: 2.5px solid #44310d;
+      border-right: 1px solid #b5a687;
+      color: #1c1917;
+      white-space: nowrap;
+    }
+
+    .rk-table thead th.col-no   { background: #f3ede0; }
+    .rk-table thead th.col-name {
+      text-align: left;
+      padding-left: 14px;
+      background: #f3ede0;
+      border-right: 2.5px solid #44310d;
+    }
+    .rk-table thead th.col-zero {
+      background: #d6cbb3;
+      color: #1c1917;
+      border-right: 2.5px solid #44310d;
+    }
+    .rk-table thead th.col-k {
+      background: #ea9999;
+      color: #450a0a;
+      border-right: 2.5px solid #991b1b;
+    }
+    .rk-table thead th.col-c {
+      background: #ffe599;
+      color: #451a03;
+      border-right: 2.5px solid #92400e;
+    }
+    .rk-table thead th.col-b {
+      background: #b6d7a8;
+      color: #052e16;
+      border-right: 2.5px solid #166534;
+    }
+    .rk-table thead th.col-sb {
+      background: #a4c2f4;
+      color: #172554;
+      border-right: none;
+    }
+
+    .rk-table tr.rk-sec-row td {
+      background: var(--sec-bg);
+      color: #fde68a;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      padding: 8.5px 14px;
+      border-top: 1px solid #1c1507;
+      border-bottom: 1.5px solid #b45309;
+    }
+
+    .rk-table tbody tr.rk-row {
+      scroll-margin-top: calc(var(--subbar-h) + 52px);
+      scroll-margin-bottom: 28px;
+    }
+
+    .rk-table tbody td {
+      padding: 8.5px 7px;
+      border-right: 1px solid #d6cbb3;
+      border-bottom: 1px solid #e2dac8;
+      vertical-align: middle;
+      position: relative;
+    }
+
+    .rk-table tbody td:last-child { border-right: none; }
+
+    .rk-table td.cell-no {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      background: #faf7f0;
+      border-right: 1px solid #b5a687;
+    }
+
+    .rk-table tbody tr.rk-row.is-zero td.cell-no { color: #be123c; }
+
+    .rk-table td.cell-name {
+      padding: 9px 14px;
+      background: #ffffff;
+      border-right: 2.5px solid #44310d;
+      overflow-wrap: break-word;
+    }
+
+    .rk-move-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #1c1917;
+      line-height: 1.28;
+    }
+
+    .rk-miss-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+
+    .rk-table td.cell-zero {
+      background: #ede6d6;
+      text-align: center;
+      border-right: 2.5px solid #44310d;
+      --cat-strong: #57534e;
+      --cat-ring: rgba(87, 83, 78, 0.42);
+      --cat-cap-hover: #e7e2d5;
+      --cat-td-cur: #dcd3be;
+    }
+
+    .rk-table td.cell-k {
+      background: #f8dfdf;
+      text-align: center;
+      --cat-strong: #dc2626;
+      --cat-ring: rgba(220, 38, 38, 0.36);
+      --cat-cap-hover: #fee2e2;
+      --cat-td-cur: #f3c4c4;
+    }
+
+    .rk-table td.cell-c {
+      background: #fdf1c8;
+      text-align: center;
+      --cat-strong: #d97706;
+      --cat-ring: rgba(217, 119, 6, 0.38);
+      --cat-cap-hover: #fef3c7;
+      --cat-td-cur: #fae094;
+    }
+
+    .rk-table td.cell-b {
+      background: #dff0d8;
+      text-align: center;
+      --cat-strong: #16a34a;
+      --cat-ring: rgba(22, 163, 74, 0.36);
+      --cat-cap-hover: #dcfce7;
+      --cat-td-cur: #b9ddb0;
+    }
+
+    .rk-table td.cell-sb {
+      background: #dce8fc;
+      text-align: center;
+      --cat-strong: #2563eb;
+      --cat-ring: rgba(37, 99, 235, 0.36);
+      --cat-cap-hover: #dbeafe;
+      --cat-td-cur: #b5cff9;
+    }
+
+    .rk-table tbody td.cat-k-end { border-right: 2.5px solid #991b1b; }
+    .rk-table tbody td.cat-c-end { border-right: 2.5px solid #92400e; }
+    .rk-table tbody td.cat-b-end { border-right: 2.5px solid #166534; }
+
+    .rk-table tbody tr.rk-row.is-cursor-row td.cell-name {
+      background: var(--accent-soft);
+      box-shadow: inset 4px 0 0 var(--accent);
+    }
+
+    .rk-table tbody tr.rk-row.is-cursor-row td.cell-no {
+      background: var(--accent-soft);
+    }
+
+    .rk-table tbody td.td-cursor {
+      background: var(--cat-td-cur) !important;
+      box-shadow: inset 0 0 0 2.5px var(--cat-strong);
+      z-index: 2;
+    }
+
+    .rk-table tbody tr.rk-row.is-missing td.cell-name {
+      background: #fff1f2 !important;
+      box-shadow: inset 4px 0 0 #e11d48 !important;
+    }
+
+    .rk-table tbody tr.rk-row.is-missing td.cell-no {
+      background: #ffe4e6 !important;
+      color: #be123c !important;
+    }
+
+    .rk-cap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 78px;
+      height: 44px;
+      margin: 0 auto;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1.5px solid #c7bca4;
+      background: #fcfaf5;
+      color: #1c1917;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 1px 2px rgba(28, 21, 7, 0.08);
+      transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .rk-cap:not(.active):hover:not(:disabled) {
+      background: var(--cat-cap-hover);
+      border-color: var(--cat-strong);
+      color: #1c1917;
+      box-shadow: 0 0 0 3px var(--cat-ring), 0 4px 10px rgba(28, 21, 7, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .rk-cap:not(.active).is-cursor {
+      background: var(--cat-cap-hover);
+      border-color: var(--cat-strong);
+      color: #1c1917;
+      box-shadow: 0 0 0 3px var(--cat-ring), 0 6px 14px rgba(28, 21, 7, 0.24);
+      transform: scale(1.06);
+      position: relative;
+      z-index: 3;
+    }
+
+    .rk-cap.active {
+      background: linear-gradient(180deg, #d97706 0%, var(--accent) 100%);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 7px rgba(120, 53, 15, 0.35);
+    }
+
+    .rk-cap.zero-btn.active {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #ffffff;
+    }
+
+    .rk-cap.active:hover:not(:disabled),
+    .rk-cap.active:focus-visible,
+    .rk-cap.active.is-cursor {
+      background: linear-gradient(180deg, #d97706 0%, var(--accent) 100%);
+      border-color: #fef08a;
+      color: #ffffff;
+      box-shadow:
+        0 0 0 2.5px var(--cat-strong),
+        0 0 0 5px var(--cat-ring),
+        0 6px 14px rgba(28, 21, 7, 0.3);
+      transform: scale(1.05);
+      position: relative;
+      z-index: 3;
+    }
+
+    .rk-cap.zero-btn.active:hover:not(:disabled),
+    .rk-cap.zero-btn.active:focus-visible,
+    .rk-cap.zero-btn.active.is-cursor {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .rk-cap:disabled { cursor: default; }
+    .rk-cap:disabled:not(.active) { opacity: 0.72; color: #44403c; }
+
+    /* ==================== PENGURANGAN POIN ==================== */
+    .rk-pen-wrap { padding: 16px; }
+
+    .rk-note-banner {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .rk-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rk-pen-sec-title {
+      background: var(--sec-bg);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 9px 13px;
+      border-radius: 9px 9px 0 0;
+    }
+
+    .rk-pen-list {
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 9px 9px;
+      overflow: hidden;
+    }
+
+    .rk-pen-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-bottom: 1px solid #e7e2d5;
+      background: #ffffff;
+      flex-wrap: wrap;
+    }
+
+    .rk-pen-item:last-child { border-bottom: none; }
+    .rk-pen-item.active-pen { background: #fff5f6; }
+
+    .rk-pen-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .rk-pen-unit { font-size: 11.5px; font-weight: 700; color: var(--rose); margin-top: 1px; }
+
+    .rk-pen-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rk-preset {
+      min-width: 30px;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #faf7f0;
+      color: #1c1917;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rk-preset:hover:not(:disabled) { background: #fef3c7; border-color: var(--accent-border); }
+
+    .rk-pen-qty {
+      width: 60px;
+      height: 34px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+
+    .rk-pen-total {
+      min-width: 68px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* ==================== TAB REKAP NILAI ==================== */
+    .rk-rekap-wrap {
+      padding: 20px 18px 28px;
+      background: #f5f0e3;
+      min-height: calc(100vh - 150px);
+    }
+
+    .rk-kpi-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .rk-kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(28, 21, 7, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .rk-kpi-card span.rk-kpi-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      color: #78716c;
+      text-transform: uppercase;
+    }
+
+    .rk-kpi-card strong.rk-kpi-val {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 800;
+      color: #1c1917;
+      line-height: 1.1;
+      margin-top: 6px;
+    }
+
+    .rk-kpi-card.accent {
+      background: linear-gradient(145deg, #d97706 0%, var(--accent) 100%);
+      border-color: #f59e0b;
+    }
+    .rk-kpi-card.accent-dark {
+      background: linear-gradient(145deg, var(--accent-dark) 0%, #451a03 100%);
+      border-color: #b45309;
+    }
+    .rk-kpi-card.accent .rk-kpi-label,
+    .rk-kpi-card.accent .rk-kpi-val,
+    .rk-kpi-card.accent-dark .rk-kpi-label,
+    .rk-kpi-card.accent-dark .rk-kpi-val { color: #ffffff; }
+
+    .rk-action-card { gap: 10px; }
+
+    .rk-ac-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rk-ac-status {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1c1917;
+    }
+
+    .rk-ac-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e7e2d5;
+      overflow: hidden;
+    }
+
+    .rk-ac-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.2s ease;
+    }
+
+    .rk-ac-fill.draft { background: var(--accent-gold); }
+
+    .rk-ac-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .rk-ac-btns .rk-btn {
+      flex: 1 1 auto;
+      padding: 9px 14px;
+    }
+
+    .rk-summary-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(28, 21, 7, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .rk-summary-head {
+      background: linear-gradient(90deg, #1c1507 0%, #2e2108 100%);
+      color: #fde68a;
+      border-bottom: 2px solid #d97706;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+    }
+
+    .rk-summary-table { width: 100%; border-collapse: collapse; }
+    .rk-summary-table td {
+      padding: 12px 18px;
+      border-bottom: 1px solid #ede6d6;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #292524;
+    }
+    .rk-summary-table tr:last-child td { border-bottom: none; }
+    .rk-summary-table td.code {
+      width: 54px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+    .rk-summary-table td.max {
+      width: 130px;
+      color: #78716c;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .rk-summary-table td.score {
+      width: 110px;
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: #1c1917;
+    }
+    .rk-summary-table td.score.neg { color: #dc2626; }
+
+    .rk-form-status-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .rk-st-tile {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .rk-st-tile:hover { border-color: var(--accent-gold); }
+    .rk-st-tile.ok { border-color: #86efac; background: #ecfdf5; }
+    .rk-st-tile.dirty { border-color: #fcd34d; background: #fffbeb; }
+    .rk-st-tile strong { display: block; font-size: 12px; font-weight: 800; color: #1c1917; }
+    .rk-st-tile span { display: block; font-size: 11px; font-weight: 700; color: #78716c; margin-top: 2px; }
+    .rk-st-tile.ok span { color: #047857; }
+    .rk-st-tile.dirty span { color: #b45309; }
+
+    /* ==================== LOADING & TOAST ==================== */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(28, 21, 7, 0.56);
+      backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #fef3c7;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 4px solid rgba(251, 191, 36, 0.28);
+      border-top-color: #fbbf24;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(420px, calc(100vw - 32px));
+    }
+
+    .toast {
+      background: #1c1507;
+      color: #fef3c7;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border-left: 4px solid #f59e0b;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast.error { border-left-color: #f43f5e; color: #ffe4e6; }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 1180px) {
+      .rk-nav-cluster { align-items: flex-start; width: 100%; }
+      .rk-util-row, .rk-nav-row { justify-content: flex-start; width: 100%; }
+      .rk-select-peserta { flex: 1 1 220px; max-width: none; }
+    }
+
+    @media (max-width: 1080px) {
+      .rk-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rk-action-card { grid-column: 1 / -1; }
+      .rk-form-status-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .rk-two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 980px) {
+      .rk-table-wrap { overflow-x: auto; }
+      .rk-table thead th { position: static; }
+    }
+
+    @media (max-width: 720px) {
+      .rk-timer-row { flex-wrap: wrap; }
+      .rk-nav-row { flex-wrap: wrap; }
+      .rk-kpi-grid { grid-template-columns: 1fr; }
+      .rk-form-status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rk-brand-inline { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <header class="rk-header">
+    <div class="rk-header-inner">
+      <div class="rk-main-row">
+        <div class="rk-identity">
+          <div class="rk-urut-box" id="urutBox">
+            <small>URUT</small>
+            <strong id="heroNo">-</strong>
+          </div>
+          <div class="rk-identity-info">
+            <div class="rk-brand-inline">
+              <span class="rk-dot"></span>
+              <span>GRAND FINAL • LPBB SANDHYAKALA 2026</span>
+              <span class="rk-sub-brand">• Rekap Andalan</span>
+            </div>
+            <div class="rk-school-name" id="heroSchool">Memuat finalis...</div>
+            <div class="rk-status-line">Status Rekap Grand Final: <strong id="heroProgress" class="warn">0 / 6 Form Tersimpan</strong></div>
+          </div>
+        </div>
+
+        <div class="rk-timer-box">
+          <div class="rk-timer-head">
+            <span>WAKTU TAMPIL (MAX 9:00)</span>
+            <span class="rk-timer-status" id="timerStatusHint">Aman • Tanpa minus</span>
+          </div>
+          <div class="rk-timer-row">
+            <div class="rk-tfield">
+              <span>Timer PBB</span>
+              <input type="text" id="inputTimerPbb" value="0:00" maxlength="5" placeholder="0:00" />
+            </div>
+            <div class="rk-tfield">
+              <span>Timer Vafor</span>
+              <input type="text" id="inputTimerVafor" value="0:00" maxlength="5" placeholder="0:00" />
+            </div>
+            <div class="rk-tfield total" id="timerTotalBox">
+              <span>Total</span>
+              <strong id="timerTotalVal">0:00</strong>
+            </div>
+            <button type="button" id="btnSaveTime" class="rk-timer-save">Simpan Waktu</button>
+          </div>
+        </div>
+
+        <div class="rk-nav-cluster">
+          <div class="rk-util-row">
+            <div class="rk-seg" id="tingkatSwitch">
+              <button type="button" class="rk-seg-btn active" data-tingkat="SMP/MTs">SMP/MTs</button>
+              <button type="button" class="rk-seg-btn" data-tingkat="SMA/SMK/MA">SMA/SMK/MA</button>
+            </div>
+            <span class="rk-parity-badge" id="parityBadge">GRAND FINAL</span>
+            <button type="button" id="btnLogout" class="rk-top-btn">Keluar</button>
+          </div>
+          <div class="rk-nav-row">
+            <select id="selectPeserta" class="rk-select-peserta"></select>
+            <button type="button" id="btnReloadPeserta" class="rk-nav-btn icon" title="Muat ulang data terbaru">&#8635;</button>
+            <button type="button" id="btnPrevPeserta" class="rk-nav-btn back">&larr; Back</button>
+            <button type="button" id="btnNextPeserta" class="rk-nav-btn next">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="rk-tabs" role="tablist">
+        <button type="button" class="rk-tab-btn active" data-tab="j1">PBB &amp; Danpas • J1 <span class="rk-tab-badge" id="badge-j1">0/27</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="j2">PBB &amp; Danpas • J2 <span class="rk-tab-badge" id="badge-j2">0/27</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="j3">Vafor &amp; Danpas • J3 <span class="rk-tab-badge" id="badge-j3">0/28</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="j4">Vafor &amp; Danpas • J4 <span class="rk-tab-badge" id="badge-j4">0/28</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="kostum">Kostum &amp; Makeup <span class="rk-tab-badge" id="badge-kostum">0/10</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="pengurangan">Pengurangan Poin <span class="rk-tab-badge" id="badge-pengurangan">0</span></button>
+        <button type="button" class="rk-tab-btn" data-tab="rekap">Rekap Nilai <span class="rk-tab-badge" id="badge-rekap">0/6</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rk-workspace">
+    <!-- TAB J1 -->
+    <section id="panel-j1" class="rk-panel active">
+      <div class="rk-sticky-top" id="sticky-j1">
+        <div class="rk-subbar">
+          <div class="rk-subbar-left">
+            <span class="rk-form-title">GRAND FINAL • PBB &amp; DANPAS — JURI 1 (Pelda Budi Santoso)</span>
+            <span class="rk-pill-stat total" id="sub-j1">Total Juri 1: 0 / 950</span>
+            <span class="rk-pill-stat draft" id="state-j1">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j1"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-j1"></span>
+          </div>
+          <div class="rk-subbar-right">
+            <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j1" data-unlock="j1">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-j1" data-reset="j1" title="Hapus semua nilai yang belum tersimpan">Reset</button>
+            <button type="button" class="rk-btn rk-btn-save" id="btnSave-j1">Simpan Nilai Juri 1</button>
+          </div>
+        </div>
+      </div>
+      <div class="rk-table-wrap">
+        <table class="rk-table cols-10" id="table-j1">
+          <colgroup id="col-j1"></colgroup>
+          <thead id="thead-j1"></thead>
+          <tbody id="tbody-j1"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB J2 -->
+    <section id="panel-j2" class="rk-panel">
+      <div class="rk-sticky-top" id="sticky-j2">
+        <div class="rk-subbar">
+          <div class="rk-subbar-left">
+            <span class="rk-form-title">GRAND FINAL • PBB &amp; DANPAS — JURI 2 (Sertu Ladi)</span>
+            <span class="rk-pill-stat total" id="sub-j2">Total Juri 2: 0 / 950</span>
+            <span class="rk-pill-stat draft" id="state-j2">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j2"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-j2"></span>
+          </div>
+          <div class="rk-subbar-right">
+            <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j2" data-unlock="j2">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-j2" data-reset="j2" title="Hapus semua nilai yang belum tersimpan">Reset</button>
+            <button type="button" class="rk-btn rk-btn-save" id="btnSave-j2">Simpan Nilai Juri 2</button>
+          </div>
+        </div>
+      </div>
+      <div class="rk-table-wrap">
+        <table class="rk-table cols-10" id="table-j2">
+          <colgroup id="col-j2"></colgroup>
+          <thead id="thead-j2"></thead>
+          <tbody id="tbody-j2"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB J3 -->
+    <section id="panel-j3" class="rk-panel">
+      <div class="rk-sticky-top" id="sticky-j3">
+        <div class="rk-subbar">
+          <div class="rk-subbar-left">
+            <span class="rk-form-title">GRAND FINAL • VAFOR &amp; DANPAS — JURI 3 (Aditya Rendy)</span>
+            <span class="rk-pill-stat total" id="sub-j3">Total Juri 3: 0 / 500</span>
+            <span class="rk-pill-stat draft" id="state-j3">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j3"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-j3"></span>
+          </div>
+          <div class="rk-subbar-right">
+            <button type="button" class="rk-btn rk-btn-vafor0" id="btnTanpaVafor-j3">Tanpa Vafor (J3)</button>
+            <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j3" data-unlock="j3">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-j3" data-reset="j3" title="Hapus semua nilai yang belum tersimpan">Reset</button>
+            <button type="button" class="rk-btn rk-btn-save" id="btnSave-j3">Simpan Nilai Juri 3</button>
+          </div>
+        </div>
+      </div>
+      <div class="rk-table-wrap">
+        <table class="rk-table cols-8" id="table-j3">
+          <colgroup id="col-j3"></colgroup>
+          <thead id="thead-j3"></thead>
+          <tbody id="tbody-j3"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB J4 -->
+    <section id="panel-j4" class="rk-panel">
+      <div class="rk-sticky-top" id="sticky-j4">
+        <div class="rk-subbar">
+          <div class="rk-subbar-left">
+            <span class="rk-form-title">GRAND FINAL • VAFOR &amp; DANPAS — JURI 4 (Dimas Pratama M)</span>
+            <span class="rk-pill-stat total" id="sub-j4">Total Juri 4: 0 / 500</span>
+            <span class="rk-pill-stat draft" id="state-j4">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-j4"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-j4"></span>
+          </div>
+          <div class="rk-subbar-right">
+            <button type="button" class="rk-btn rk-btn-vafor0" id="btnTanpaVafor-j4">Tanpa Vafor (J4)</button>
+            <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-j4" data-unlock="j4">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-j4" data-reset="j4" title="Hapus semua nilai yang belum tersimpan">Reset</button>
+            <button type="button" class="rk-btn rk-btn-save" id="btnSave-j4">Simpan Nilai Juri 4</button>
+          </div>
+        </div>
+      </div>
+      <div class="rk-table-wrap">
+        <table class="rk-table cols-8" id="table-j4">
+          <colgroup id="col-j4"></colgroup>
+          <thead id="thead-j4"></thead>
+          <tbody id="tbody-j4"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB KOSTUM & MAKEUP -->
+    <section id="panel-kostum" class="rk-panel">
+      <div class="rk-sticky-top" id="sticky-kostum">
+        <div class="rk-subbar">
+          <div class="rk-subbar-left">
+            <span class="rk-form-title">GRAND FINAL • KOSTUM &amp; MAKE UP (JURI TUNGGAL)</span>
+            <span class="rk-pill-stat total" id="sub-kostum">Total: 0 / 100</span>
+            <span class="rk-pill-stat draft" id="state-kostum">Belum lengkap</span>
+            <div class="rk-prog-track"><div class="rk-prog-fill draft" id="prog-fill-kostum"></div></div>
+            <span class="rk-keybuf-pill hidden" id="keybuf-kostum"></span>
+          </div>
+          <div class="rk-subbar-right">
+            <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-kostum" data-unlock="kostum">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-kostum" data-reset="kostum" title="Hapus semua nilai yang belum tersimpan">Reset</button>
+            <button type="button" class="rk-btn rk-btn-save" id="btnSave-kostum">Simpan Kostum &amp; Makeup</button>
+          </div>
+        </div>
+      </div>
+      <div class="rk-table-wrap">
+        <table class="rk-table cols-6" id="table-kostum">
+          <colgroup id="col-kostum"></colgroup>
+          <thead id="thead-kostum"></thead>
+          <tbody id="tbody-kostum"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB PENGURANGAN POIN -->
+    <section id="panel-pengurangan" class="rk-panel">
+      <div class="rk-sticky-top" id="sticky-pengurangan">
+        <div class="rk-subbar">
+          <div class="rk-subbar-left">
+            <span class="rk-form-title">GRAND FINAL • PENGURANGAN POIN</span>
+            <span class="rk-pill-stat total" id="sub-pen-peringkat">Peringkat: 0</span>
+            <span class="rk-pill-stat total" id="sub-pen-umum">Umum: 0</span>
+            <span class="rk-pill-stat draft" id="state-pengurangan">Belum disimpan</span>
+          </div>
+          <div class="rk-subbar-right">
+            <button type="button" class="rk-btn rk-btn-edit hidden" id="btnUnlock-pengurangan" data-unlock="pengurangan">Ubah Nilai</button>
+            <button type="button" class="rk-btn rk-btn-reset" id="btnReset-pengurangan" data-reset="pengurangan" title="Hapus semua pengurangan yang belum tersimpan">Reset</button>
+            <button type="button" class="rk-btn rk-btn-save" id="btnSave-pengurangan">Simpan Pengurangan Poin</button>
+          </div>
+        </div>
+      </div>
+      <div class="rk-pen-wrap">
+        <div id="checkerNoteBanner" class="rk-note-banner hidden"></div>
+        <div class="rk-two-col">
+          <div>
+            <div class="rk-pen-sec-title">Pengurangan Juara Peringkat</div>
+            <div class="rk-pen-list" id="list-pen-PERINGKAT"></div>
+          </div>
+          <div>
+            <div class="rk-pen-sec-title">Pengurangan Juara Umum</div>
+            <div class="rk-pen-list" id="list-pen-UMUM"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB REKAP NILAI -->
+    <section id="panel-rekap" class="rk-panel">
+      <div class="rk-rekap-wrap">
+        <div class="rk-kpi-grid">
+          <div class="rk-kpi-card accent">
+            <span class="rk-kpi-label">NILAI JUARA PERINGKAT (GF)</span>
+            <strong class="rk-kpi-val" id="kpiPeringkat">0</strong>
+          </div>
+          <div class="rk-kpi-card accent-dark">
+            <span class="rk-kpi-label">NILAI JUARA UMUM (GF)</span>
+            <strong class="rk-kpi-val" id="kpiUmum">0</strong>
+          </div>
+          <div class="rk-kpi-card rk-action-card">
+            <div class="rk-ac-head">
+              <span class="rk-kpi-label">PROGRES &amp; AKSI GRAND FINAL</span>
+              <span class="rk-ac-status" id="rekapProgLabel">0 / 6 Form Tersimpan</span>
+            </div>
+            <div class="rk-ac-track">
+              <div class="rk-ac-fill draft" id="rekapProgFill"></div>
+            </div>
+            <div class="rk-ac-btns">
+              <button type="button" id="btnPrintPdfRekap" class="rk-btn rk-btn-accent">Cetak PDF F4</button>
+              <button type="button" id="btnSaveAllRekap" class="rk-btn rk-btn-save">Simpan Semua Form (6 Tab)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rk-summary-card">
+          <div class="rk-summary-head">
+            <span id="rekapHeadTitle">RINCIAN PEROLEHAN NILAI GRAND FINAL</span>
+            <span id="rekapHeadTime">Waktu Tampil: 0:00</span>
+          </div>
+          <table class="rk-summary-table">
+            <tbody id="rekapSummaryBody"></tbody>
+          </table>
+        </div>
+
+        <div class="rk-form-status-strip" id="rekapStatusGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loadingText">Memuat...</div>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="config.js"></script>
+  <script src="rekap-grandfinal.js"></script>
+</body>
+</html>
