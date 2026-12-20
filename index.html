@@ -1,72 +1,96 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login Operator — LPBB Sandhyakala 2026</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    .pass-wrap { position: relative; display: flex; }
-    .pass-wrap .field-input { padding-right: 68px; }
-    .btn-eye {
-      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-      border: 1px solid var(--border-strong); background: var(--subtle);
-      color: var(--muted); border-radius: 7px; padding: 4px 9px;
-      font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .btn-eye:hover { color: var(--text); background: #e2e8f0; }
-    .login-foot {
-      margin-top: 16px; text-align: center; font-size: 11.5px; color: var(--muted);
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — LPBB SANDHYAKALA</title>
+  <link rel="icon" type="image/png" href="LOGO REKAPANDALAN.png">
+  <link rel="apple-touch-icon" href="LOGO REKAPANDALAN.png">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="login-page">
-  <div class="login-card">
-    <div class="login-brand">
-      <div class="brand-mark">RA</div>
-      <div>
-        <h1>REKAP ANDALAN</h1>
-        <p>LPBB SANDHYAKALA 2026</p>
-      </div>
-    </div>
+<body class="login-body">
 
-    <form id="loginForm">
-      <div class="form-group">
-        <label for="selectUser">Akun Operator (Otomatis dari Sheet SISTEM)</label>
-        <div class="input-row">
-          <select id="selectUser" class="field-select" required>
-            <option value="">Memuat daftar akun...</option>
+  <main class="login-shell">
+    <!-- Panel Kiri Biru -->
+    <section class="login-left" aria-label="Informasi Kegiatan">
+      <span class="login-circle login-circle-1" aria-hidden="true"></span>
+      <span class="login-circle login-circle-2" aria-hidden="true"></span>
+      <span class="login-circle login-circle-3" aria-hidden="true"></span>
+
+      <div class="login-left-content">
+        <div class="login-logos">
+          <div class="login-logo-frame">
+            <img class="login-logo-img" src="LOGO SANDHYAKALA.png" alt="Logo LPBB Sandhyakala">
+          </div>
+          <span class="login-logo-divider" aria-hidden="true"></span>
+          <div class="login-logo-frame">
+            <img class="login-logo-img" src="LOGO REKAPANDALAN.png" alt="Logo Rekap Andalan">
+          </div>
+        </div>
+
+        <h1 class="login-event-title">LPBB SANDHYAKALA</h1>
+        <p class="login-event-sub">SMKN 2 Blitar</p>
+        <span class="login-event-pill">Minggu, 20 Desember 2026</span>
+      </div>
+    </section>
+
+    <!-- Panel Kanan Putih -->
+    <section class="login-right" aria-label="Form Masuk">
+      <h2 class="login-heading">Sign in</h2>
+
+      <div id="loginError" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+      <form id="loginForm" class="login-form" autocomplete="off" novalidate>
+        <div class="login-field">
+          <label for="roleSelect" class="login-label">Role</label>
+          <select id="roleSelect" name="role" class="select" required>
+            <option value="" disabled selected>Pilih role</option>
+            <option value="Rekap Ganjil">Rekap Ganjil</option>
+            <option value="Rekap Genap">Rekap Genap</option>
+            <option value="Timer">Timer</option>
           </select>
-          <button type="button" id="btnRefreshUsers" class="btn btn-outline btn-icon" title="Muat ulang daftar akun">&#8635;</button>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label for="loginPassword">Password</label>
-        <div class="pass-wrap">
-          <input type="password" id="loginPassword" class="field-input" placeholder="Masukkan password..." autocomplete="current-password" required />
-          <button type="button" id="btnTogglePass" class="btn-eye">Lihat</button>
+        <div class="login-field">
+          <label for="passwordInput" class="login-label">Password</label>
+          <div class="password-wrap">
+            <input
+              id="passwordInput"
+              name="password"
+              type="password"
+              class="input"
+              placeholder="Masukkan password"
+              autocomplete="current-password"
+              required
+            >
+            <button
+              type="button"
+              id="togglePasswordBtn"
+              class="password-toggle"
+              aria-label="Tampilkan password"
+              aria-pressed="false"
+            >
+              <svg id="eyeOpenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg id="eyeClosedIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                <line x1="2" y1="2" x2="22" y2="22"/>
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div id="loginError" class="error-box hidden"></div>
-
-      <button type="submit" id="btnLogin" class="btn btn-primary btn-block" style="background:#0f172a">
-        Masuk ke Sistem
-      </button>
-    </form>
-
-    <div class="login-foot">Sistem Internal Operator • Rekap, Timer &amp; Checker</div>
-  </div>
-
-  <div id="loadingOverlay" class="loading-overlay hidden">
-    <div class="spinner"></div>
-    <div id="loadingText">Memuat...</div>
-  </div>
-  <div id="toastContainer" class="toast-container"></div>
+        <button type="submit" id="loginSubmitBtn" class="login-submit">
+          <span id="loginSpinner" class="spinner hidden" aria-hidden="true"></span>
+          <span id="loginBtnText">Masuk</span>
+        </button>
+      </form>
+    </section>
+  </main>
 
   <script src="config.js"></script>
   <script src="login.js"></script>
