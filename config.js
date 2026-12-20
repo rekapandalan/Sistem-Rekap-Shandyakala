@@ -100,13 +100,13 @@ window.APP_CONFIG = {
 
   PENALTY: {
     PERINGKAT: [
-      { id: 'p1', no: 1, name: 'Pasukan tidak lengkap', rate: -100, unit: '-100 /org', auto: false, checker: true, presets: [0,1,2,3] },
-      { id: 'p2', no: 2, name: 'Terlambat masuk DP setelah dipanggil 3 kali', rate: -15, unit: '-15 /mnt', auto: false, checker: true, presets: [0,1,2,3,5] },
-      { id: 'p3', no: 3, name: 'Melebihi batas waktu tampil', rate: -10, unit: '-10 /dtk', auto: true, checker: false, presets: [] },
-      { id: 'p4', no: 4, name: 'Pingsan saat penampilan', rate: -100, unit: '-100 /org', auto: false, checker: true, presets: [0,1,2] },
-      { id: 'p5', no: 5, name: 'Menginjak garis saat penampilan', rate: -10, unit: '-10 /org', auto: false, checker: true, presets: [0,1,2,3,5] },
-      { id: 'p6', no: 6, name: 'Menyalakan flare dan properti mistis', rate: -150, unit: '-150 /item', auto: false, checker: true, presets: [0,1,2] },
-      { id: 'p7', no: 7, name: 'Mengotori lapangan', rate: -5, unit: '-5 /item', auto: false, checker: true, presets: [0,1,2,3] }
+      { id: 'p1', no: 1, name: 'Pasukan tidak lengkap', rate: -100, unit: '-100 /org', auto: false, presets: [0,1,2,3] },
+      { id: 'p2', no: 2, name: 'Terlambat masuk DP setelah dipanggil 3 kali', rate: -15, unit: '-15 /mnt', auto: false, presets: [0,1,2,3,5] },
+      { id: 'p3', no: 3, name: 'Melebihi batas waktu tampil', rate: -10, unit: '-10 /dtk', auto: true, presets: [] },
+      { id: 'p4', no: 4, name: 'Pingsan saat penampilan', rate: -100, unit: '-100 /org', auto: false, presets: [0,1,2] },
+      { id: 'p5', no: 5, name: 'Menginjak garis saat penampilan', rate: -10, unit: '-10 /org', auto: false, presets: [0,1,2,3,5] },
+      { id: 'p6', no: 6, name: 'Menyalakan flare dan properti mistis', rate: -150, unit: '-150 /item', auto: false, presets: [0,1,2] },
+      { id: 'p7', no: 7, name: 'Mengotori lapangan', rate: -5, unit: '-5 /item', auto: false, presets: [0,1,2,3] }
     ],
     UMUM: [
       { id: 'u1', no: 1, name: 'Terlambat registrasi', rate: -30, unit: '-30 /mnt', auto: false, presets: [0,1,2,5] },
