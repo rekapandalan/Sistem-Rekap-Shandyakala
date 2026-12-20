@@ -2,185 +2,650 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Operator Timer — LPBB Sandhyakala 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Operator Timer — LPBB SANDHYAKALA 2026</title>
+  <link rel="icon" type="image/png" href="LOGO REKAPANDALAN.png" />
+  <link rel="apple-touch-icon" href="LOGO REKAPANDALAN.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <style>
-    .timer-shell { max-width: 780px; margin: 0 auto; padding: 14px 16px 32px; }
-    .timer-hero { display: flex; flex-direction: column; gap: 12px; }
-    .parity-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .parity-pill {
-      padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border-strong);
-      background: #fff; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
+    /* ==================== THEME DARK TIMER ==================== */
+    body.timer-dark-body {
+      background: #1c1d21;
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding-bottom: 24px;
+      margin: 0;
     }
-    .parity-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .slot-switcher { display: flex; gap: 8px; margin-bottom: 12px; }
-    .slot-btn {
-      flex: 1; padding: 10px; border-radius: 10px; border: 1.5px solid var(--border-strong);
-      background: #fff; font-family: inherit; font-weight: 800; font-size: 12.5px; cursor: pointer;
-      color: var(--muted);
+
+    .timer-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #23252b;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .slot-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .sw-tenths { font-size: 0.48em; opacity: 0.65; margin-left: 2px; }
-    .sw-display.warn { color: var(--amber); }
-    .sw-limit-bar {
-      display: inline-block; padding: 5px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; margin-top: 4px;
-      background: var(--subtle); border: 1px solid var(--border-strong); color: var(--muted);
+
+    .timer-topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .sw-limit-bar.warn { background: var(--amber-soft); border-color: #fde68a; color: var(--amber); }
-    .sw-limit-bar.overtime { background: var(--rose-soft); border-color: #fecdd3; color: var(--rose); }
-    .sw-save-wrap { margin-top: 16px; }
-    .sw-save-wrap .btn { width: 100%; padding: 14px; font-size: 15px; }
-    .wake-note { margin-top: 10px; font-size: 11px; color: var(--muted); font-weight: 600; }
-    .manual-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
-    .manual-input {
-      width: 120px; height: 42px; text-align: center;
-      font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 800;
-      border: 1.5px solid var(--border-strong); border-radius: 10px;
+
+    .timer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .manual-input:focus { outline: none; border-color: var(--accent); }
-    .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .stat-box small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
-    .history-item {
-      display: flex; justify-content: space-between; gap: 8px; align-items: center;
-      padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px;
+
+    .timer-brand-badge {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: #2e3f5e;
+      color: #7ab0ff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.04em;
     }
-    .history-item:last-child { border-bottom: none; }
-    .history-time { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: var(--accent); }
-    @media (max-width: 560px) {
-      .stat-grid-3 { grid-template-columns: 1fr 1fr; }
-      .stat-grid-3 .stat-total-card { grid-column: span 2; }
+
+    .timer-brand-badge.vafor {
+      background: #3d2e5e;
+      color: #c4a6ff;
+    }
+
+    .timer-brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+
+    .timer-brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .btn-dark-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-dark-ghost:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .timer-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ==================== VIEW 1: DAFTAR NOMOR URUT ==================== */
+    .switcher-card {
+      background: #25272d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tingkat-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #1a1b1f;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tingkat-btn {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tingkat-btn.active {
+      background: #5b9cf6;
+      color: #0f172a;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .parity-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dark-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dark-pill.active {
+      background: rgba(91, 156, 246, 0.2);
+      border-color: #5b9cf6;
+      color: #7ab0ff;
+    }
+
+    .nomor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 10px;
+    }
+
+    .nomor-card {
+      background: #25272d;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      color: #f8fafc;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nomor-card:hover {
+      border-color: #5b9cf6;
+      background: #2c2f37;
+    }
+
+    .nomor-card:active {
+      transform: scale(0.97);
+    }
+
+    .nomor-card.saved {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .nomor-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 800;
+      color: #7ab0ff;
+      line-height: 1;
+    }
+
+    .nomor-card.saved .nomor-num {
+      color: #34d399;
+    }
+
+    .nomor-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.5em;
+    }
+
+    .nomor-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      color: #94a3b8;
+      font-size: 13px;
+      background: #25272d;
+      border-radius: 14px;
+    }
+
+    /* ==================== VIEW 2: STOPWATCH LINGKARAN ==================== */
+    .sw-screen {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 88px);
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .sw-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sw-peserta-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .sw-no-badge {
+      min-width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(91, 156, 246, 0.18);
+      border: 1px solid rgba(91, 156, 246, 0.4);
+      color: #7ab0ff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sw-school-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+
+    .sw-meta-line {
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .slot-switcher-dark {
+      display: flex;
+      gap: 8px;
+      background: #25272d;
+      padding: 4px;
+      border-radius: 11px;
+    }
+
+    .slot-switcher-dark button {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .slot-switcher-dark button.active {
+      background: #5b9cf6;
+      color: #0f172a;
+    }
+
+    /* Lingkaran Stopwatch */
+    .sw-ring-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 12px 0;
+    }
+
+    .sw-ring {
+      width: min(296px, 76vw);
+      height: min(296px, 76vw);
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.015);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      transition: border-color 0.2s ease;
+    }
+
+    .sw-ring.running {
+      border-color: #669df6;
+    }
+
+    .sw-ring.warn {
+      border-color: #f59e0b;
+    }
+
+    .sw-ring.overtime {
+      border-color: #f43f5e;
+    }
+
+    .sw-digits {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: #669df6;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .sw-digits.warn {
+      color: #fbbf24;
+    }
+
+    .sw-digits.overtime {
+      color: #fb7185;
+    }
+
+    .sw-main-time {
+      font-size: clamp(50px, 14vw, 68px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .sw-centi {
+      font-size: clamp(24px, 6.5vw, 32px);
+      font-weight: 500;
+      opacity: 0.92;
+      min-width: 1.35em;
+    }
+
+    .sw-status-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    .sw-status-pill.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .sw-status-pill.overtime {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .sw-sheet-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .sw-sheet-row strong {
+      font-family: 'JetBrains Mono', monospace;
+      color: #e2e8f0;
+    }
+
+    /* Baris Kontrol Bawah (Reset - Play/Pause Bulat Biru - Simpan) */
+    .sw-controls {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 8px 6px;
+    }
+
+    .sw-text-btn {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .sw-text-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .sw-text-btn.save-btn {
+      color: #7ab0ff;
+    }
+
+    .sw-text-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .sw-circle-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: none;
+      background: #669df6;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(102, 157, 246, 0.35);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .sw-circle-btn:active {
+      transform: scale(0.94);
+    }
+
+    .sw-circle-btn.running {
+      background: #8ab4f8;
+    }
+
+    .sw-circle-btn svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    /* Koreksi Manual Lipat */
+    .manual-details {
+      background: #25272d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .manual-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #cbd5e1;
+      list-style: none;
+      text-align: center;
+    }
+
+    .manual-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .manual-dark-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .manual-dark-input {
+      width: 112px;
+      height: 40px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 800;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #1a1b1f;
+      color: #f8fafc;
+    }
+
+    .manual-dark-save {
+      flex: 1;
+      height: 40px;
+      border: none;
+      border-radius: 9px;
+      background: #5b9cf6;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
     }
   </style>
 </head>
-<body class="theme-timer" style="padding-bottom: 24px;">
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-left">
-        <div class="top-mark">TM</div>
+<body class="timer-dark-body">
+  <header class="timer-topbar">
+    <div class="timer-topbar-inner">
+      <div class="timer-brand">
+        <div class="timer-brand-badge" id="slotBadge">PBB</div>
         <div>
-          <div class="topbar-title">OPERATOR TIMER • SANDHYAKALA 2026</div>
-          <div class="topbar-sub" id="timerRoleSub">Memuat sesi...</div>
+          <div class="timer-brand-title" id="topbarTitle">TIMER PBB • SANDHYAKALA</div>
+          <div class="timer-brand-sub" id="topbarSub">Target Sel G6</div>
         </div>
       </div>
-      <div class="topbar-right">
-        <span class="role-pill" id="operatorBadge">-</span>
-        <button type="button" id="btnLogout" class="btn btn-top btn-sm">Keluar</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" id="btnReloadTop" class="btn-dark-ghost" title="Muat ulang daftar">&#8635;</button>
+        <button type="button" id="btnLogout" class="btn-dark-ghost">Keluar</button>
       </div>
     </div>
   </header>
 
-  <main class="timer-shell">
-    <!-- PILIH PESERTA -->
-    <section class="card timer-hero">
-      <div class="hero-identity">
-        <div class="hero-no" id="heroNo">-</div>
-        <div>
-          <div class="hero-school" id="heroSchool">Memuat peserta...</div>
-          <div class="hero-meta">
-            <span class="chip" id="heroTingkatChip">SMP/MTs</span>
-            <span class="chip warn" id="heroSlotStatus">Belum Diisi</span>
+  <main class="timer-container">
+    <!-- ==================== VIEW 1: PILIH NOMOR URUT ==================== -->
+    <section id="listView">
+      <div class="switcher-card">
+        <div class="tingkat-switcher" role="tablist" aria-label="Pilih Tingkatan">
+          <button type="button" class="tingkat-btn active" data-tingkat="SMP/MTs">SMP / MTs</button>
+          <button type="button" class="tingkat-btn" data-tingkat="SMA/SMK/MA">SMA / SMK / MA</button>
+        </div>
+
+        <div class="filter-row">
+          <div class="parity-group" id="parityGroup">
+            <button type="button" class="dark-pill active" data-parity="all">Semua</button>
+            <button type="button" class="dark-pill" data-parity="odd">Ganjil</button>
+            <button type="button" class="dark-pill" data-parity="even">Genap</button>
+          </div>
+          <span style="font-size:11.5px; color:#94a3b8; font-weight:600;" id="countInfo">0 peserta</span>
+        </div>
+      </div>
+
+      <div id="nomorGrid" class="nomor-grid">
+        <div class="nomor-empty">Memuat daftar peserta...</div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: STOPWATCH ==================== -->
+    <section id="stopwatchView" class="sw-screen hidden">
+      <div>
+        <div class="sw-head">
+          <button type="button" id="btnBackToList" class="btn-dark-ghost">&larr; Nomor Urut</button>
+          <div class="sw-peserta-info">
+            <div class="sw-no-badge" id="swNoBadge">01</div>
+            <div>
+              <div class="sw-school-name" id="swSchoolName">-</div>
+              <div class="sw-meta-line" id="swMetaLine">SMP/MTs • Timer PBB</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="parity-row">
-        <select id="selectTingkat" class="field-select" style="width:136px">
-          <option value="SMP/MTs">SMP/MTs</option>
-          <option value="SMA/SMK/MA">SMA/SMK/MA</option>
-        </select>
-        <div class="parity-row" id="parityGroup">
-          <button type="button" class="parity-pill active" data-parity="all">Semua</button>
-          <button type="button" class="parity-pill" data-parity="odd">Ganjil</button>
-          <button type="button" class="parity-pill" data-parity="even">Genap</button>
+        <!-- Hanya tampil jika akun punya akses 2 slot -->
+        <div id="slotSwitcher" class="slot-switcher-dark hidden" style="margin-top:12px;">
+          <button type="button" id="btnSlot1" class="active">Timer PBB (G6)</button>
+          <button type="button" id="btnSlot2">Timer Vafor (G7)</button>
         </div>
       </div>
 
-      <div class="nav-row">
-        <select id="selectPeserta" class="field-select peserta-select"></select>
-        <button type="button" id="btnReloadPeserta" class="btn btn-outline btn-icon" title="Muat ulang dari Spreadsheet">&#8635;</button>
-      </div>
-      <div class="nav-row">
-        <button type="button" id="btnPrevPeserta" class="btn btn-outline btn-sm" style="flex:1">&larr; Sebelumnya</button>
-        <button type="button" id="btnNextPeserta" class="btn btn-outline btn-sm" style="flex:1">Berikutnya &rarr;</button>
-      </div>
-    </section>
-
-    <!-- SWITCH SLOT (HANYA TAMPIL JIKA AKUN TIMER UMUM) -->
-    <div id="slotSwitcher" class="slot-switcher hidden">
-      <button type="button" id="btnSlot1" class="slot-btn active">Timer 1 • PBB (G6)</button>
-      <button type="button" id="btnSlot2" class="slot-btn">Timer 2 • Vafor (G7)</button>
-    </div>
-
-    <!-- STOPWATCH UTAMA -->
-    <section class="card stopwatch-card">
-      <div class="section-bar" style="margin-top:0; text-align:center;" id="swTitle">TIMER 1 — PBB (SEL G6)</div>
-      <div class="sw-display" id="swDisplay">0:00<span class="sw-tenths" id="swTenths">.0</span></div>
-      <div class="sw-limit-bar" id="swLimitInfo">Estimasi Akumulasi: 0:00 / Batas 9:00</div>
-
-      <div class="sw-actions">
-        <button type="button" id="btnSwStart" class="btn btn-green">Mulai</button>
-        <button type="button" id="btnSwPause" class="btn btn-outline hidden">Jeda</button>
-        <button type="button" id="btnSwReset" class="btn btn-outline-danger">Reset</button>
-      </div>
-
-      <div class="sw-save-wrap">
-        <button type="button" id="btnSaveStopwatch" class="btn btn-primary" disabled>
-          Simpan Waktu Stopwatch ke G6
-        </button>
-      </div>
-      <div class="wake-note" id="wakeLockStatus">Tip: Tekan Spasi di keyboard/laptop untuk Mulai/Jeda.</div>
-    </section>
-
-    <!-- STATUS SPREADSHEET (TIMER 1, TIMER 2, TOTAL) -->
-    <section class="card">
-      <div class="panel-head" style="margin-bottom:4px; padding-bottom:8px;">
-        <h2>Status Waktu di Spreadsheet</h2>
-        <span class="chip" id="sheetStatusText">Batas Max 9:00</span>
-      </div>
-      <div class="stat-grid-3">
-        <div class="stat-box" id="statT1Box">
-          <span>TIMER 1 • PBB (G6)</span>
-          <strong id="statT1Val">0:00</strong>
-          <small id="statT1State">Belum diisi</small>
+      <div class="sw-ring-area">
+        <div class="sw-ring" id="swRing">
+          <div class="sw-digits" id="swDigits">
+            <span class="sw-main-time" id="swMainTime">0:00</span>
+            <span class="sw-centi" id="swCenti">00</span>
+          </div>
         </div>
-        <div class="stat-box" id="statT2Box">
-          <span>TIMER 2 • VAFOR (G7)</span>
-          <strong id="statT2Val">0:00</strong>
-          <small id="statT2State">Belum diisi</small>
-        </div>
-        <div class="stat-box stat-total-card" id="statTotalBox">
-          <span>TOTAL AKUMULASI (H6)</span>
-          <strong id="statTotalVal">0:00</strong>
-          <small id="statPenaltyVal">Penalti D43: 0</small>
+
+        <div class="sw-status-pill" id="swLimitInfo">Estimasi Total: 0:00 / Batas 9:00</div>
+
+        <div class="sw-sheet-row">
+          <span>PBB (G6): <strong id="statT1Val">0:00</strong></span>
+          <span>•</span>
+          <span>Vafor (G7): <strong id="statT2Val">0:00</strong></span>
+          <span>•</span>
+          <span>Total: <strong id="statTotalVal">0:00</strong></span>
         </div>
       </div>
-    </section>
 
-    <!-- INPUT MANUAL CADANGAN -->
-    <section class="card">
-      <h2 style="font-size:13.5px; font-weight:800;">Input Manual Cadangan (Koreksi Cepat)</h2>
-      <p style="font-size:12px; color:var(--muted); margin-top:2px;">
-        Gunakan format <b>m:ss</b> (contoh: <b>4:35</b>). Detik 60 ke atas otomatis ditolak.
-      </p>
-      <div class="manual-row">
-        <input type="text" id="inputManualTime" class="manual-input" placeholder="0:00" maxlength="5" inputmode="numeric" />
-        <button type="button" id="btnSaveManual" class="btn btn-primary" style="flex:1; height:42px;">Simpan Waktu Manual</button>
-      </div>
-    </section>
+      <div>
+        <div class="sw-controls">
+          <button type="button" id="btnSwReset" class="sw-text-btn" style="justify-self:start;">Reset</button>
 
-    <!-- RIWAYAT PENGIRIMAN LOKAL -->
-    <section class="card">
-      <div class="panel-head" style="margin-bottom:6px; padding-bottom:8px;">
-        <h2 style="font-size:13.5px;">Riwayat Pengiriman Terakhir</h2>
-        <button type="button" id="btnClearHistory" class="btn btn-outline btn-sm">Bersihkan</button>
-      </div>
-      <div id="historyList">
-        <div style="font-size:12px; color:var(--muted); padding:6px 0;">Belum ada pengiriman waktu pada perangkat ini.</div>
+          <button type="button" id="btnSwToggle" class="sw-circle-btn" aria-label="Mulai atau Jeda">
+            <!-- Icon Play -->
+            <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <!-- Icon Pause -->
+            <svg id="iconPause" class="hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+            </svg>
+          </button>
+
+          <button type="button" id="btnSaveStopwatch" class="sw-text-btn save-btn" style="justify-self:end;" disabled>Simpan</button>
+        </div>
+
+        <details class="manual-details" style="margin-top:8px;">
+          <summary>Koreksi Input Manual (m:ss)</summary>
+          <div class="manual-dark-row">
+            <input type="text" id="inputManualTime" class="manual-dark-input" placeholder="0:00" maxlength="5" inputmode="numeric" />
+            <button type="button" id="btnSaveManual" class="manual-dark-save">Simpan Manual</button>
+          </div>
+          <div id="wakeLockStatus" style="margin-top:8px; text-align:center; font-size:11px;">Spasi di laptop: Mulai / Jeda</div>
+        </details>
       </div>
     </section>
   </main>
